@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRYPTAL — Entrar</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+:root{--bg:#070a10;--c:#0e1420;--l:#1b2536;--t:#e9eff8;--d:#8695aa;--a:#00e6a8;--g:linear-gradient(135deg,#00e6a8,#3b82f6)}
+body{background:var(--bg);color:var(--t);line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+nav{border-bottom:1px solid var(--l);padding:18px 0}
+.nw{max-width:1100px;margin:auto;padding:0 20px}
+.lg{font-weight:800;font-size:21px;background:var(--g);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:42px 20px}
+.box{width:100%;max-width:430px}
+h1{font-size:26px;margin-bottom:6px;letter-spacing:-.5px}
+.sub{color:var(--d);font-size:14.5px;margin-bottom:26px}
+.tabs{display:flex;background:var(--c);border:1px solid var(--l);border-radius:12px;padding:4px;margin-bottom:24px}
+.tabs button{flex:1;padding:11px;border:none;background:none;color:var(--d);font-weight:700;font-size:14.5px;border-radius:9px;cursor:pointer}
+.tabs button.on{background:var(--g);color:#03121b}
+.f{margin-bottom:15px}
+label{display:block;font-size:13px;color:var(--d);margin-bottom:6px;font-weight:600}
+input{width:100%;padding:13px 15px;background:var(--c);border:1px solid var(--l);border-radius:10px;color:var(--t);font-size:15px;outline:none;transition:.15s}
+input:focus{border-color:var(--a)}
+input::placeholder{color:#5b6a7e}
+.b{width:100%;padding:14px;border:none;border-radius:10px;background:var(--g);color:#03121b;font-weight:700;font-size:15px;cursor:pointer;margin-top:6px}
+.b:disabled{opacity:.6;cursor:wait}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--d);margin:16px 0}
+.chk input{width:auto;margin-top:2px}
+.ref{background:rgba(0,230,168,.08);border:1px solid rgba(0,230,168,.3);color:var(--a);font-size:13px;padding:10px 14px;border-radius:10px;margin-bottom:18px;display:none}
+.msg{font-size:13.5px;padding:11px 14px;border-radius:9px;margin-bottom:16px;display:none;word-break:break-word}
+.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);color:#fca5a5}
+.ok{background:rgba(0,230,168,.1);border:1px solid rgba(0,230,168,.35);color:var(--a)}
+footer{border-top:1px solid var(--l);padding:22px 0;text-align:center;color:var(--d);font-size:12.5px}
+</style>
+</head>
+<body>
+<nav><div class="nw"><a href="index.html" class="lg">CRYPTAL</a></div></nav>
+<main>
+<div class="box">
+  <div class="tabs">
+    <button id="tbC" class="on" onclick="modo('cad')">Criar conta</button>
+    <button id="tbE" onclick="modo('ent')">Entrar</button>
+  </div>
+  <div id="refBox" class="ref"></div>
+  <div id="msg" class="msg"></div>
+  <form id="fCad" onsubmit="return false">
+    <h1>Criar sua conta</h1>
+    <p class="sub">Depósito mínimo de R$ 200. Bônus de 5% no primeiro depósito.</p>
+    <div class="f"><label>Nome completo</label><input id="c_nome" placeholder="Como no documento"></div>
+    <div class="f"><label>CPF</label><input id="c_cpf" placeholder="000.000.000-00" maxlength="14" oninput="mascCPF(this)"></div>
+    <div class="f"><label>E-mail</label><input id="c_email" type="email" placeholder="voce@email.com"></div>
+    <div class="f"><label>Senha</label><input id="c_senha" type="password" placeholder="Mínimo 6 caracteres"></div>
+    <label class="chk"><input type="checkbox" id="c_ok"> Declaro que os dados são verdadeiros.</label>
+    <button class="b" id="bCad" onclick="cadastrar()">Criar conta</button>
+  </form>
+  <form id="fEnt" onsubmit="return false" style="display:none">
+    <h1>Bem-vindo de volta</h1>
+    <p class="sub">Acesse sua carteira e acompanhe seus rendimentos.</p>
+    <div class="f"><label>E-mail</label><input id="e_email" type="email" placeholder="voce@email.com"></div>
+    <div class="f"><label>Senha</label><input id="e_senha" type="password" placeholder="Sua senha"></div>
+    <button class="b" id="bEnt" onclick="entrar()">Entrar</button>
+  </form>
+</div>
+</main>
+<footer>CRYPTAL © 2026 — Motor de IA para operações em cripto e ações</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL='https://hmxytbtreyhqlwcugfsg.supabase.co';
+const SB_KEY='sb_publishable_EsR0pPwXcLsunrkGW-87bg_ZEEtd42X';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const H={apikey:SB_KEY,'Content-Type':'application/json'};
+
+if(localStorage.getItem('cryptal_token'))location.href='dashboard.html';
+
+function mascCPF(el){let v=el.value.replace(/\D/g,'').slice(0,11);v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');el.value=v;}
+function cpfValido(value){const d=String(value).replace(/\D/g,'');if(d.length!==11||/^(\d)\1{10}$/.test(d))return false;let s=0;for(let i=0;i<9;i++)s+=Number(d[i])*(10-i);let a=(s*10)%11;if(a===10)a=0;if(a!==Number(d[9]))return false;s=0;for(let i=0;i<10;i++)s+=Number(d[i])*(11-i);let b=(s*10)%11;if(b===10)b=0;return b===Number(d[10]);}
+function modo(m){const c=m==='cad';tbC.classList.toggle('on',c);tbE.classList.toggle('on',!c);fCad.style.display=c?'block':'none';fEnt.style.display=c?'none':'block';document.getElementById('msg').style.display='none';}
+function mostra(t,cl){const m=document.getElementById('msg');m.textContent=t;m.className='msg '+cl;m.style.display='block';}
+
+const refIndic=new URLSearchParams(location.search).get('ref');
+if(refIndic){const rb=document.getElementById('refBox');rb.textContent='🎁 Você foi indicado por '+refIndic+'.';rb.style.display='block';}
+
+async function cadastrar(){
+  mostra('','');
+  const nome=c_nome.value.trim(),cpf=c_cpf.value.trim(),cpfDigits=cpf.replace(/\D/g,''),email=c_email.value.trim(),senha=c_senha.value;
+  if(!nome||!cpf||!email||!senha)return mostra('⚠️ Preencha todos os campos.','err');
+  if(!cpfValido(cpfDigits))return mostra('⚠️ CPF inválido. Confira os dígitos.','err');
+  if(senha.length<6)return mostra('⚠️ A senha precisa de 6+ caracteres.','err');
+  if(!c_ok.checked)return mostra('⚠️ Marque a declaração no final.','err');
+  const btn=document.getElementById('bCad');btn.disabled=true;btn.textContent='Criando...';
+  try{
+    const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{cpf:cpfDigits,nome,codigo_indicacao:refIndic||null}}});
+    if(error){const detail=String(error.message||'');if(/users_cpf_key|cpf.*(duplicate|already|cadastrado)|duplicate key.*cpf/i.test(detail))throw new Error('CPF já cadastrado.');throw error;}
+    const accessToken=data.session?.access_token;
+    if(accessToken){
+      localStorage.setItem('cryptal_token',accessToken);
+      mostra('✅ Conta criada! Entrando...','ok');
+      setTimeout(()=>location.href='dashboard.html',600);
+    }else{
+      mostra('✅ Conta criada. Confirme o e-mail antes de entrar.','ok');
+      btn.disabled=false;btn.textContent='Criar conta';
+    }
+  }catch(e){mostra('⚠️ '+e.message,'err');btn.disabled=false;btn.textContent='Criar conta';}
+}
+
+async function entrar(){
+  mostra('','');
+  const email=e_email.value.trim(),senha=e_senha.value;
+  if(!email||!senha)return mostra('⚠️ Preencha e-mail e senha.','err');
+  const btn=document.getElementById('bEnt');btn.disabled=true;btn.textContent='Entrando...';
+  try{
+    const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:H,body:JSON.stringify({email,password:senha})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error_description||d.msg||d.message||'E-mail ou senha inválidos');
+    localStorage.setItem('cryptal_token',d.access_token);
+    mostra('✅ Logado! Entrando...','ok');
+    setTimeout(()=>location.href='dashboard.html',400);
+  }catch(e){mostra('⚠️ '+e.message,'err');btn.disabled=false;btn.textContent='Entrar';}
+}
+</script>
+</body>
+</html>
