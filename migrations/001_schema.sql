@@ -14,6 +14,7 @@ create table if not exists users (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
   cpf text,
+  asaas_customer_id text,
   pix_key text,
   ref_code text unique not null check (ref_code = upper(ref_code)),
   referred_by uuid references users(id) on delete set null,
@@ -461,9 +462,25 @@ create trigger withdrawals_transicao
 before update on public.withdrawals
 for each row execute function public.withdrawals_transicao();
 
+create unique index if not exists users_asaas_customer_id_key
+  on public.users (asaas_customer_id)
+  where asaas_customer_id is not null;
+
+create unique index if not exists users_cpf_key
+  on public.users (cpf)
+  where cpf is not null;
+
 create index if not exists idx_tx_user_created on transactions (user_id, created_at desc);
 create index if not exists idx_deposits_user on deposits (user_id, created_at desc);
 create index if not exists idx_deposits_created on deposits (created_at desc);
+create unique index if not exists deposits_asaas_payment_id_key
+  on public.deposits (asaas_payment_id)
+  where asaas_payment_id is not null;
+
+create index if not exists deposits_external_reference_idx
+  on public.deposits (external_reference)
+  where external_reference is not null;
+
 create index if not exists idx_withdrawals_status on withdrawals (status, requested_at);
 create index if not exists idx_accrual_dia on accrual_log (dia);
 create index if not exists idx_bonuses_user on bonuses (user_id, unlocked);

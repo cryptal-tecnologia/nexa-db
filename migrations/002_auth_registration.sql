@@ -8,6 +8,7 @@ declare
   v_referrer_id uuid;
   v_ref_code    text;
   v_ref_input   text;
+  v_constraint_name text;
   v_tentativas  int := 0;
 begin
   v_ref_input := pg_catalog.upper(
@@ -36,13 +37,27 @@ begin
     );
 
     begin
-      insert into public.users (id, email, ref_code, referred_by)
-      values (new.id, new.email, v_ref_code, v_referrer_id)
+      insert into public.users (id, email, cpf, ref_code, referred_by)
+      values (
+        new.id,
+        new.email,
+        nullif(regexp_replace(coalesce(new.raw_user_meta_data ->> 'cpf', ''), '\D', '', 'g'), ''),
+        v_ref_code,
+        v_referrer_id
+      )
       on conflict (id) do update set email = excluded.email;
 
       exit;
     exception
       when unique_violation then
+        get stacked diagnostics v_constraint_name = constraint_name;
+        if v_constraint_name = 'users_cpf_key' then
+          raise exception 'CPF já cadastrado'
+            using errcode = 'unique_violation', constraint = 'users_cpf_key';
+        end if;
+        if v_constraint_name <> 'users_ref_code_key' then
+          raise;
+        end if;
         if v_tentativas >= 5 then
           raise;  -- deixa o cadastro falhar alto em vez de gravar perfil errado
         end if;
