@@ -1,26 +1,13 @@
-require('dotenv').config();
+﻿require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const { Client } = require('pg');
 
 async function main() {
-  const requestedFile = process.argv[2];
-  if (!requestedFile) {
-    console.error('Erro: informe o caminho para o arquivo SQL. Uso: node run.js <arquivo.sql>');
-    process.exitCode = 1;
-    return;
-  }
-
-  const sqlPath = path.resolve(requestedFile);
-  let sql;
-  try {
-    sql = fs.readFileSync(sqlPath, 'utf8');
-  } catch (err) {
-    console.error(err.message);
-    process.exitCode = 1;
-    return;
-  }
-
+  const file = process.argv[2];
+  if (!file) { console.error('Uso: node run.js <arquivo.sql>'); process.exit(1); }
+  const sqlPath = path.resolve(file);
+  const sql = fs.readFileSync(sqlPath, 'utf8').replace(/^\uFEFF/, '');
   const client = new Client({
     host: process.env.PGHOST,
     port: Number(process.env.PGPORT || 5432),
@@ -29,52 +16,25 @@ async function main() {
     database: process.env.PGDATABASE || 'postgres',
     ssl: { rejectUnauthorized: false },
   });
-
-  let transactionStarted = false;
-  const statements = sql
-    .split(/;\s*\n/)
-    .map((statement) => statement.trim())
-    .filter(Boolean);
-
   try {
     await client.connect();
-    console.log(`conectado em ${process.env.PGHOST} como ${process.env.PGUSER}`);
+    console.log(`conectado em ${process.env.PGHOST}`);
     await client.query('BEGIN');
-    transactionStarted = true;
-    for (const statement of statements) {
-      const result = await client.query(statement);
-      if (result.rows && result.rows.length > 0) {
-        const label = statement.replace(/\s+/g, ' ').slice(0, 120);
-        console.log(`--- ${label} ---`);
-        try {
-          console.table(result.rows);
-        } catch (_) {
-          console.log(JSON.stringify(result.rows, null, 2));
-        }
-      }
+    await client.query(sql);
+    const version = path.basename(sqlPath, '.sql');
+    const has = await client.query("select 1 from information_schema.tables where table_schema='public' and table_name='schema_migrations'");
+    if (has.rowCount > 0) {
+      await client.query('insert into schema_migrations (version) values ($1) on conflict do nothing', [version]);
     }
     await client.query('COMMIT');
-    transactionStarted = false;
-
-    console.log(`OK: ${sqlPath} — ${Buffer.byteLength(sql, 'utf8')} bytes executados`);
-    console.log(`PGUSER=${process.env.PGUSER || ''}`);
-    console.log(`PGHOST=${process.env.PGHOST || ''}`);
+    console.log(`OK: ${version} aplicado (${Buffer.byteLength(sql, 'utf8')} bytes)`);
   } catch (err) {
-    if (transactionStarted) {
-      try {
-        await client.query('ROLLBACK');
-      } catch (_) {}
-    }
-    console.error(err.message);
+    try { await client.query('ROLLBACK'); } catch (_) {}
+    console.error('FALHOU (rollback feito):', err.message);
     process.exitCode = 1;
   } finally {
-    try {
-      await client.end();
-    } catch (_) {}
+    try { await client.end(); } catch (_) {}
   }
 }
+main();
 
-main().catch((err) => {
-  console.error(err.message);
-  process.exitCode = 1;
-});
