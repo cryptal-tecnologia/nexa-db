@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Indicações — Cryptal</title>
+<style>
+  :root{--bg:#07080d;--card:#0f1220;--line:#1e2235;--txt:#e8eaf2;--mut:#8b90a6;--ac:#3d7dff;--ok:#1fbf75}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+  header a{color:var(--mut);text-decoration:none;font-size:20px}
+  header h1{font-size:16px;margin:0;font-weight:600}
+  main{padding:16px;max-width:520px;margin:0 auto 60px}
+  .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:22px 0 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .code{font-family:ui-monospace,monospace;font-size:15px;word-break:break-all;color:var(--txt)}
+  .link{font-size:12px;color:var(--mut);word-break:break-all;margin-top:8px}
+  .cta{width:100%;margin-top:10px;padding:14px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  .cta.sec{background:var(--card);border:1px solid var(--line);color:var(--txt)}
+  .niv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .niv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 6px}
+  .niv small{display:block;font-size:11px;color:var(--mut)}
+  .niv b{font-size:15px}
+  .lista{margin:0;padding:0;list-style:none}
+  .lista li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .lista li:last-child{border:0}
+  .mut{color:var(--mut)}
+  .vazio{color:var(--mut);font-size:13px;text-align:center;padding:16px 0}
+  .erro{color:#ff6b6b;font-size:13px;margin-top:12px}
+  .oculto{display:none}
+</style>
+</head>
+<body>
+<header><a href="dashboard.html">←</a><h1>Indicações</h1></header>
+<main>
+  <p class="mut" style="margin:0">Receba comissão em 3 níveis sobre os depósitos de quem entrar com o seu código.</p>
+
+  <div class="lbl">Seu código</div>
+  <div class="card">
+    <div class="code" id="code">—</div>
+    <div class="link" id="link"></div>
+    <button class="cta" id="copiar">Copiar link de convite</button>
+    <button class="cta sec" id="copiarCod">Copiar só o código</button>
+  </div>
+
+  <p class="erro oculto" id="erro"></p>
+
+  <div class="lbl">Comissões por nível</div>
+  <div class="niv">
+    <div><small>Nível 1</small><b id="n1">—</b></div>
+    <div><small>Nível 2</small><b id="n2">—</b></div>
+    <div><small>Nível 3</small><b id="n3">—</b></div>
+  </div>
+
+  <div class="lbl">Histórico de comissões</div>
+  <div class="card"><ul class="lista" id="com"></ul></div>
+
+  <div class="lbl">Bónus de primeiro depósito</div>
+  <div class="card"><ul class="lista" id="bon"></ul></div>
+</main>
+
+<script>
+const SB='https://hmxytbtreyhqlwcugfsg.supabase.co';
+const KEY='sb_publishable_EsR0pPwXcLsunrkGW-87bg_ZEEtd42X';
+const token=localStorage.getItem('cryptal_token');
+if(!token){location.replace('entrar.html')}
+const H={apikey:KEY,Authorization:'Bearer '+token};
+
+const fmtBR=c=>'R$ '+(Number(c)/100).toLocaleString('pt-BR',{minimumFractionDigits:2});
+const el=id=>document.getElementById(id);
+const dt=s=>new Date(s).toLocaleDateString('pt-BR');
+
+function falha(m){const e=el('erro');e.textContent=m;e.classList.remove('oculto')}
+async function copiar(txt){
+  try{await navigator.clipboard.writeText(txt);return true}catch{return false}
+}
+
+async function carregar(){
+  try{
+    const u=await fetch(SB+'/auth/v1/user',{headers:H});
+    const j=await u.json(); if(!j.id)return location.replace('entrar.html');
+
+    const ru=await fetch(SB+'/rest/v1/users?id=eq.'+j.id+'&select=ref_code',{headers:H});
+    const uu=(await ru.json())[0];
+    if(!uu||!uu.ref_code)throw new Error('Código de indicação indisponível.');
+    el('code').textContent=uu.ref_code;
+    const base=location.origin+location.pathname.replace(/[^/]*$/,'');
+    const link=base+'entrar.html?ref='+encodeURIComponent(uu.ref_code);
+    el('link').textContent=link;
+    el('copiar').onclick=async()=>{ if(await copiar(link)) el('copiar').textContent='Copiado ✓'; else falha('Copie manualmente.') };
+    el('copiarCod').onclick=async()=>{ if(await copiar(uu.ref_code)) el('copiarCod').textContent='Copiado ✓'; else falha('Copie manualmente.') };
+
+    const rr=await fetch(SB+'/rest/v1/referrals?referrer_id=eq.'+j.id+'&select=level,amount,created_at&order=created_at.desc&limit=50',{headers:H});
+    const refs=await rr.json();
+    const soma={1:0,2:0,3:0};
+    refs.forEach(r=>{ soma[r.level]=(soma[r.level]||0)+Number(r.amount) });
+    el('n1').textContent=fmtBR(soma[1]); el('n2').textContent=fmtBR(soma[2]); el('n3').textContent=fmtBR(soma[3]);
+
+    const ul=el('com');
+    if(!refs.length)ul.innerHTML='<li class="vazio">Sem comissões ainda.</li>';
+    else ul.innerHTML=refs.map(r=>'<li><span>Nível '+r.level+' · '+dt(r.created_at)+'</span><b>'+fmtBR(r.amount)+'</b></li>').join('');
+
+    const rb=await fetch(SB+'/rest/v1/bonuses?user_id=eq.'+j.id+'&select=amount,locked_until,unlocked&order=created_at.desc',{headers:H});
+    const bons=await rb.json();
+    const bl=el('bon');
+    if(!bons.length)bl.innerHTML='<li class="vazio">Sem bónus.</li>';
+    else bl.innerHTML=bons.map(b=>{
+      const livre=b.unlocked||new Date(b.locked_until)<=new Date();
+      return '<li><span>'+fmtBR(b.amount)+'</span><span class="mut">'+(livre?'liberado':'preso até '+dt(b.locked_until))+'</span></li>';
+    }).join('');
+  }catch(err){falha(err.message)}
+}
+carregar();
+</script>
+</body>
+</html>

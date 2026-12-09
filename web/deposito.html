@@ -28,13 +28,14 @@
   .erro{color:#ff6b6b;font-size:13px;margin-top:12px}
   .st{font-size:13px;color:var(--mut);margin-top:14px}
   .st.ok{color:var(--ok);font-weight:600}
+  .aviso{background:#141018;border:1px solid #3a2a1a;color:#e0b070;font-size:12.5px;padding:12px 14px;border-radius:10px;margin-top:14px}
   .oculto{display:none}
 </style>
 </head>
 <body>
 <header><a href="dashboard.html">←</a><h1>Depositar</h1></header>
 <main>
-  <p style="color:var(--mut);margin:0">Depósito via PIX. Crédito automático após a confirmação.</p>
+  <p style="color:var(--mut);margin:0">Depósito via PIX. Crédito após confirmação.</p>
 
   <div class="lbl">Valor</div>
   <div class="grid" id="presets">
@@ -47,15 +48,16 @@
   <div class="hint">Mínimo R$ 200,00</div>
 
   <p class="erro oculto" id="erro"></p>
-  <button class="cta" id="gerar">Gerar cobrança</button>
+  <button class="cta" id="gerar">Registar depósito</button>
 
   <div id="pag" class="oculto">
     <div class="box">
-      <img id="qr" alt="QR Code PIX">
-      <div class="st" id="status">Aguardando pagamento…</div>
+      <img id="qr" alt="QR Code PIX" style="display:none">
+      <div class="st" id="status">—</div>
     </div>
-    <div class="copia" id="copia"></div>
-    <button class="cta" id="copiar" style="background:var(--card);border:1px solid var(--line);color:var(--txt)">Copiar código PIX</button>
+    <div class="copia" id="copia" style="display:none"></div>
+    <button class="cta oculto" id="copiar">Copiar código PIX</button>
+    <div class="aviso" id="aviso">PIX ainda não integrado: a chave e o QR entram na fase final. O depósito fica registado como pendente e é confirmado pelo backend.</div>
   </div>
 </main>
 
@@ -89,26 +91,31 @@ el('gerar').addEventListener('click',async()=>{
   const reais=soNum(el('valor').value);
   if(reais<200)return falha('Valor mínimo é R$ 200,00.');
 
-  el('gerar').disabled=true; el('gerar').textContent='Gerando…';
+  el('gerar').disabled=true; el('gerar').textContent='Registando…';
   try{
-    const r=await fetch(SB+'/functions/v1/criar-deposito',{
+    const r=await fetch(SB+'/rest/v1/deposits',{
       method:'POST',
-      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-      body:JSON.stringify({amount:Math.round(reais*100)})
+      headers:{
+        apikey:KEY,
+        Authorization:'Bearer '+token,
+        'Content-Type':'application/json',
+        Prefer:'return=representation'
+      },
+      body:JSON.stringify({amount:Math.round(reais*100),method:'pix'})
     });
     const j=await r.json();
-    if(!r.ok)throw new Error(j.error||'Falha ao gerar cobrança');
+    if(!r.ok)throw new Error(j.message||j.error||'Falha ao registar depósito');
 
-    depositId=j.deposit_id;
-    el('qr').src='data:image/png;base64,'+j.qr_base64;
-    el('copia').textContent=j.copia_cola;
+    if(!Array.isArray(j)||!j[0]||!j[0].id)throw new Error('Servidor nao devolveu o deposito');
+    depositId=j[0].id;
     el('pag').classList.remove('oculto');
     el('gerar').classList.add('oculto');
-    el('status').textContent='Aguardando pagamento…';
+    el('gerar').disabled=false; el('gerar').textContent='Registar depósito';
+    el('status').textContent='Depósito de R$ '+fmtBR(reais)+' registado. Aguardando confirmação…';
     timer=setInterval(checar,4000);
   }catch(err){
     falha(err.message);
-    el('gerar').disabled=false; el('gerar').textContent='Gerar cobrança';
+    el('gerar').disabled=false; el('gerar').textContent='Registar depósito';
   }
 });
 
@@ -133,11 +140,12 @@ async function checar(){
   }
   if(['failed','refunded'].includes(d.status)){
     clearInterval(timer);
-    el('status').textContent='Cobrança '+d.status+'. Gere outra.';
+    el('status').textContent='Cobrança '+d.status+'. Registe outro depósito.';
     el('gerar').classList.remove('oculto');
-    el('gerar').disabled=false; el('gerar').textContent='Gerar cobrança';
+    el('gerar').disabled=false; el('gerar').textContent='Registar depósito';
   }
 }
 </script>
 </body>
 </html>
+

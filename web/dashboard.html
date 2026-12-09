@@ -33,10 +33,11 @@ main{max-width:1080px;margin:auto;padding:34px 20px 60px}
 .bonus{background:linear-gradient(135deg,rgba(240,180,41,.1),rgba(240,180,41,.03));border:1px solid rgba(240,180,41,.35)}
 .bonus .cd{font-size:26px;font-weight:800;color:#f0b429;letter-spacing:1px}
 .bonus p{font-size:13.5px;color:var(--d);margin-top:6px}
-.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--l);font-size:14.5px}
+.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--l);font-size:14.5px;gap:12px}
 .row:last-child{border:none}
-.row .pos{color:var(--a);font-weight:700}
-.row .neg{color:#ef4444;font-weight:700}
+.row .pos{color:var(--a);font-weight:700;white-space:nowrap}
+.row .neg{color:#ef4444;font-weight:700;white-space:nowrap}
+.row .ze{color:var(--d);font-weight:700;white-space:nowrap}
 .vazio{color:var(--d);font-size:14px;text-align:center;padding:20px}
 .warn{font-size:12.5px;color:#fca5a5;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);padding:10px 14px;border-radius:9px;margin-bottom:18px;display:none}
 </style>
@@ -69,7 +70,7 @@ main{max-width:1080px;margin:auto;padding:34px 20px 60px}
 
 <div class="box bonus" id="boxBonus" style="display:none">
 <h3>🔒 Bônus de primeiro depósito</h3>
-<div class="cd" id="cdBonus">30d 00h</div>
+<div class="cd" id="cdBonus">—</div>
 <p>Seu bônus de 5% fica travado por 30 dias e não rende até destravar. Depois ele cai no saldo disponível automaticamente.</p>
 </div>
 
@@ -85,7 +86,10 @@ const SB_KEY='sb_publishable_EsR0pPwXcLsunrkGW-87bg_ZEEtd42X';
 const tok=localStorage.getItem('cryptal_token');
 const H={'apikey':SB_KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'};
 
-function fmt(c){ return 'R$ '+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+const LABEL={deposit:'Depósito',withdraw:'Saque',withdraw_refund:'Estorno de saque',accrual:'Rendimento',referral_n1:'Comissão nível 1',referral_n2:'Comissão nível 2',referral_n3:'Comissão nível 3',bonus:'Bônus de primeiro depósito',bonus_unlock:'Bônus destravado',admin_credit:'Crédito manual',admin_debit:'Débito manual',debt_settle:'Quitação de dívida'};
+
+function fmt(c){ return 'R$ '+(Number(c)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function esc(s){ return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 function sair(){ localStorage.removeItem('cryptal_token'); location.href='entrar.html'; }
 
 (async function(){
@@ -94,7 +98,7 @@ function sair(){ localStorage.removeItem('cryptal_token'); location.href='entrar
     const ru=await fetch(SB_URL+'/auth/v1/user',{headers:H});
     if(!ru.ok) throw new Error('sem sessão');
     const user=await ru.json();
-    document.getElementById('ola').innerHTML='Olá, '+(user.email||'').split('@')[0]+
+    document.getElementById('ola').innerHTML='Olá, '+esc((user.email||'').split('@')[0])+
       '<small>Bem-vindo de volta à CRYPTAL</small>';
 
     const rw=await fetch(SB_URL+'/rest/v1/wallets?user_id=eq.'+user.id,{headers:H});
@@ -103,19 +107,24 @@ function sair(){ localStorage.removeItem('cryptal_token'); location.href='entrar
       document.getElementById('vDis').textContent=fmt(w.saldo_disponivel||0);
       document.getElementById('vTra').textContent=fmt(w.saldo_travado||0);
       document.getElementById('vCom').textContent=fmt(w.saldo_comissao||0);
-      if(w.bonus_unlock_at && (w.saldo_travado||0)>0){
-        document.getElementById('boxBonus').style.display='block';
-        contar(w.bonus_unlock_at);
-      }
+    }
+
+    const rb=await fetch(SB_URL+'/rest/v1/bonuses?user_id=eq.'+user.id+'&unlocked=eq.false&select=amount,locked_until&order=locked_until.asc&limit=1',{headers:H});
+    const bs=await rb.json();
+    if(Array.isArray(bs)&&bs[0]&&new Date(bs[0].locked_until)>new Date()){
+      document.getElementById('boxBonus').style.display='block';
+      contar(bs[0].locked_until);
     }
 
     const rt=await fetch(SB_URL+'/rest/v1/transactions?user_id=eq.'+user.id+'&order=created_at.desc&limit=8',{headers:H});
     const ts=await rt.json();
     if(Array.isArray(ts)&&ts.length){
       document.getElementById('lista').innerHTML=ts.map(t=>{
-        const pos=(t.valor||0)>=0;
-        return '<div class="row"><span>'+(t.descricao||t.tipo||'Lançamento')+
-          '</span><span class="'+(pos?'pos':'neg')+'">'+(pos?'+':'-')+fmt(Math.abs(t.valor||0))+'</span></div>';
+        const v=Number(t.amount)||0;
+        const cls=v>0?'pos':(v<0?'neg':'ze');
+        const sinal=v>0?'+':(v<0?'-':'');
+        const txt=t.note?esc(t.note):(LABEL[t.type]||t.type);
+        return '<div class="row"><span>'+txt+'</span><span class="'+cls+'">'+sinal+fmt(Math.abs(v))+'</span></div>';
       }).join('');
     }
   }catch(e){
@@ -128,12 +137,13 @@ function sair(){ localStorage.removeItem('cryptal_token'); location.href='entrar
 function contar(alvo){
   const el=document.getElementById('cdBonus');
   const fim=new Date(alvo);
-  setInterval(()=>{
+  const passo=()=>{
     let s=Math.floor((fim-new Date())/1000);
     if(s<=0){ el.textContent='Destravado ✅'; return; }
-    const d=Math.floor(s/86400), h=Math.floor(s%86400/3600);
-    el.textContent=d+'d '+String(h).padStart(2,'0')+'h';
-  },1000);
+    const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
+    el.textContent=d+'d '+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m';
+  };
+  passo(); setInterval(passo,1000);
 }
 </script>
 
