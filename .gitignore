@@ -3,3 +3,5 @@ node_modules/
 _snap/
 backups/
 val.js
+
+scripts/inspect/_*.js
