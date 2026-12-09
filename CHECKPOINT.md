@@ -1,7 +1,7 @@
 # CHECKPOINT — nexa-db
 
 Atualizado: 2026-12-09
-HEAD: cb99b69 (origin/main)
+HEAD: 69df025 (origin/main)
 Remote: git@github.com:cryptal-tecnologia/nexa-db.git
 
 ## Estado
@@ -31,8 +31,7 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
 
 ## Migracoes
 
-001..007 commitadas ate cb99b69.
-008..018 aplicadas em runtime, POR COMMITAR.
+001..018 commitadas ate 69df025.
 099_validate e inventario (imprime, nunca falha).
 
 ## FEITO
@@ -51,11 +50,8 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
 
 ## A FALTA
 
-1. 017_valida_permissoes aplicada e a passar.
-2. Corrigir test-flow2 ou dar-lhe seed no ledger (tem falso DIVERGE).
-3. Confirmar que o frontend web/ usa insert direto e nao update ao status.
-4. Limpar testes soltos: consolidar em tests/ ou apagar os val*.js, inv*.js.
-5. Commit das 008..016 + checkpoint.
+1. Corrigir test-flow2 ou dar-lhe seed no ledger (tem falso DIVERGE).
+2. Confirmar que o frontend web/ usa insert direto e nao update ao status.
 
 ## Riscos abertos
 
