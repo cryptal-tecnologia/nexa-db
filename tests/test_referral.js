@@ -1,4 +1,4 @@
-require('dotenv').config({ quiet: true });
+require('dotenv').config({quiet:true, path: require('path').join(__dirname,'..','.env')});
 const { Client } = require('pg');
 const crypto = require('crypto');
 
