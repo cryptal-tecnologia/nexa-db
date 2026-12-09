@@ -1,6 +1,6 @@
-﻿# CHECKPOINT — nexa-db
+# CHECKPOINT — nexa-db
 
-Atualizado: 2026-12-08
+Atualizado: 2026-12-09
 HEAD: cb99b69 (origin/main)
 Remote: git@github.com:cryptal-tecnologia/nexa-db.git
 
@@ -32,7 +32,7 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
 ## Migracoes
 
 001..007 commitadas ate cb99b69.
-008..016 aplicadas em runtime, POR COMMITAR.
+008..018 aplicadas em runtime, POR COMMITAR.
 099_validate e inventario (imprime, nunca falha).
 
 ## FEITO
@@ -43,11 +43,15 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
   divida unica (014).
 - Cliente cria deposito/saque (015); sem UPDATE ao cliente (016).
 - Testes: test-ledger, test-reabre, test-rls, test-cli, test-016, test-016b,
-  test-flow2 (divergencia por seed), test-flow3 (limpo).
+  test-flow2 (divergencia por seed), test-flow3 (limpo), test_liberar_bonus
+  (A libera, B travado insuficiente fica travado, C nao vencido intocado).
+- 018_liberar_bonus_guard: guarda de saldo em liberar_bonus_vencidos com
+  reconciliacao de bonus marcados unlocked sem ledger. Recriada com permissao
+  service_role apenas.
 
 ## A FALTA
 
-1. 017_valida_permissoes aplicada e a passar (escrita, ainda nao criada em ficheiro).
+1. 017_valida_permissoes aplicada e a passar.
 2. Corrigir test-flow2 ou dar-lhe seed no ledger (tem falso DIVERGE).
 3. Confirmar que o frontend web/ usa insert direto e nao update ao status.
 4. Limpar testes soltos: consolidar em tests/ ou apagar os val*.js, inv*.js.
@@ -57,7 +61,8 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
 
 - Deposito/saque podem ser criados por authenticated sem limite de taxa (sem debounce).
 - reserva_diaria e cron nao revalidados desde as alteracoes de permissao.
-- Sem rollback de 015/016 escrito; desfazer = grant update + recriar policies.
+- accrue/accrual_diario e liberar_bonus_vencidos validados; motor fechado.
+- Sem rollback de 015/016/018 escrito; desfazer = grant update + recriar policies.
 
 ## Restauro
 
