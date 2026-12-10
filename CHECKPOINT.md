@@ -1,7 +1,7 @@
 # CHECKPOINT — nexa-db
 
-Atualizado: 2026-12-10
-HEAD: 5260a40 — commit pai; o proprio commit nao entra
+Atualizado: 2026-12-09
+HEAD: 3ca3e43 — commit pai; o proprio commit nao entra
 Remote: git@github.com:cryptal-tecnologia/nexa-db.git
 
 ## Estado
@@ -38,7 +38,8 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
 ## Migracoes
 
 001..019 commitadas (019 em e134c46); 020 pulada pois idx_deposits_user ja existe em 001;
-021 adiciona a verificacao e o registro de falhas cron.
+021 adiciona a verificacao e o registro de falhas cron. O workflow .github/workflows/ci.yml
+prepara um Postgres 16 efemero e aplica migrations com run.js.
 099_validate e inventario (imprime, nunca falha).
 
 ## FEITO
@@ -64,15 +65,20 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
   cryptal-liberar-bonus, cryptal-reserva-diaria e cryptal-accrual-diario,
   registra runid idempotentemente e e agendada a cada 15 minutos; teste cobre
   filtro temporal/status, persistencia, idempotencia e rollback/reaplicacao.
-- Bateria completa em 2026-12-10: 15 testes verdes (flow2 excluido, build), incluindo
+- CI: workflow com PostgreSQL 16, pg_cron e pg_net; bootstrap de auth/roles,
+  migrations via run.js e bateria completa (exceto test-flow2.js). O runner respeita
+  PGSSLMODE para suportar SSL desativado no container efemero.
+- Bateria completa em 2026-12-09: 16 testes verdes (flow2 excluido, build), incluindo
   test-rollback-019 (ida-e-volta) e test-019-svc (service_role ilimitado).
 - Frontend web/ confirmado: deposito e saque fazem POST puro, status nunca vai
   no corpo; polling por GET. Nenhum PATCH/PUT nas paginas.
 
 ## A FALTA
 
-- CI efemero com PostgreSQL 16 e extensoes necessarias.
-- Teste real de restore via COPY em banco temporario, com snapshot e hash SHA-256.
+- Primeiro run do workflow no GitHub apos push; esta sessao nao tem Docker local.
+- Restore COPY v8 foi provado em bancos temporarios e gerou
+  `backups/2026-12-10T02-52-10-180Z`; o commit isolado da implementacao e docs e o
+  proximo item.
 
 ## Riscos abertos
 

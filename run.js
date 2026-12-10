@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { Client } = require('pg');
+const { ssl } = require('./scripts/db-config');
 
 async function main() {
   const file = process.argv[2];
@@ -14,7 +15,7 @@ async function main() {
     user: process.env.PGUSER,
     password: process.env.PGPASSWORD,
     database: process.env.PGDATABASE || 'postgres',
-    ssl: { rejectUnauthorized: false },
+    ssl,
   });
   try {
     await client.connect();

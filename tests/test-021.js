@@ -16,7 +16,7 @@ const client = new Client({
   user: process.env.PGUSER,
   password: process.env.PGPASSWORD,
   database: process.env.PGDATABASE || 'postgres',
-  ssl: { rejectUnauthorized: false },
+  ssl: require('../scripts/db-config').ssl,
 });
 
 (async () => {

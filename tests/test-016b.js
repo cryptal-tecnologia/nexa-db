@@ -1,6 +1,6 @@
 require('dotenv').config({quiet:true, path: require('path').join(__dirname,'..','.env')});
 const{Client}=require('pg');
-const mk=()=>new Client({host:process.env.PGHOST,port:+(process.env.PGPORT||5432),user:process.env.PGUSER,password:process.env.PGPASSWORD,database:process.env.PGDATABASE,ssl:{rejectUnauthorized:false}});
+const mk=()=>new Client({host:process.env.PGHOST,port:+(process.env.PGPORT||5432),user:process.env.PGUSER,password:process.env.PGPASSWORD,database:process.env.PGDATABASE,ssl: require('../scripts/db-config').ssl});
 (async()=>{
 const c=mk(); await c.connect(); await c.query('begin');
 const u=(await c.query("insert into auth.users (id,email) values (gen_random_uuid(),'t-fix@exemplo.pt') returning id")).rows[0].id;

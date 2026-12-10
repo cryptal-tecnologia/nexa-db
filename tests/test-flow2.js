@@ -1,6 +1,6 @@
 require('dotenv').config({quiet:true, path: require('path').join(__dirname,'..','.env')});
 const{Client}=require('pg');
-const mk=()=>new Client({host:process.env.PGHOST,port:+(process.env.PGPORT||5432),user:process.env.PGUSER,password:process.env.PGPASSWORD,database:process.env.PGDATABASE,ssl:{rejectUnauthorized:false}});
+const mk=()=>new Client({host:process.env.PGHOST,port:+(process.env.PGPORT||5432),user:process.env.PGUSER,password:process.env.PGPASSWORD,database:process.env.PGDATABASE,ssl: require('../scripts/db-config').ssl});
 const chk=async(c,u)=>{ const b=(await c.query("select saldo_disponivel d,saldo_travado t from wallets where user_id=$1",[u])).rows[0];
   const l=(await c.query("select coalesce(sum(amount) filter (where column_affected='saldo_disponivel'),0)::bigint d, coalesce(sum(amount) filter (where column_affected='saldo_travado'),0)::bigint t from transactions where user_id=$1",[u])).rows[0];
   console.log('  disp',b.d,'trav',b.t,'| ledger disp',l.d,'trav',l.t); const ok=b.d===l.d&&b.t===l.t; console.log(ok?'OK':'DIVERGE'); if(!ok) process.exitCode=1; };

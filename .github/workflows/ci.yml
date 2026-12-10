@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        # PostgreSQL 16 with pg_cron and pg_net; pinned to the published image digest.
+        image: babkum/postgres-essentials@sha256:13bcd117e96526e2dde911bded53d98b84ec5893386402b0dc46858db04128fc
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: nexa-ci-only
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: nexa-ci-only
+      PGDATABASE: postgres
+      PGSSLMODE: disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/ci-bootstrap.js
+      - name: Apply migrations with run.js
+        shell: bash
+        run: |
+          set -euo pipefail
+          for sql_file in migrations/[0-9][0-9][0-9]_*.sql; do
+            [[ "$sql_file" == "migrations/099_validate.sql" ]] && continue
+            node run.js "$sql_file"
+          done
+      - name: Run database test suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r test_file; do
+            [[ "$test_file" == "tests/test-flow2.js" ]] && continue
+            node "$test_file"
+          done < <(find tests -maxdepth 1 -type f -name 'test-*.js' -print | sort)

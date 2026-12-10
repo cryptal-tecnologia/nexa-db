@@ -1,9 +1,9 @@
-﻿require('dotenv').config({quiet:true, path: require('path').join(__dirname,'..','.env')});
+require('dotenv').config({quiet:true, path: require('path').join(__dirname,'..','.env')});
 const fs=require('fs');
 const{Client}=require('pg');
 const R=(f)=>fs.readFileSync(__dirname+'/../migrations/'+f,'utf8').replace(/^\uFEFF/,'');
 (async()=>{
-const c=new Client({host:process.env.PGHOST,port:+(process.env.PGPORT||5432),user:process.env.PGUSER,password:process.env.PGPASSWORD,database:process.env.PGDATABASE,ssl:{rejectUnauthorized:false}});
+const c=new Client({host:process.env.PGHOST,port:+(process.env.PGPORT||5432),user:process.env.PGUSER,password:process.env.PGPASSWORD,database:process.env.PGDATABASE,ssl: require('../scripts/db-config').ssl});
 await c.connect(); await c.query('begin');
 const q=async(s,a)=> (await c.query(s,a)).rows;
 const chk=async(n,cond)=>{const ok=await cond(); console.log(ok?'OK  ':'FALHA',n); if(!ok) process.exitCode=1};

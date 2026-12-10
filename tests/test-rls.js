@@ -1,7 +1,7 @@
 require('dotenv').config({quiet:true, path: require('path').join(__dirname,'..','.env')});
 const{Client}=require('pg');
 (async()=>{
-const c=new Client({host:process.env.PGHOST,port:+(process.env.PGPORT||5432),user:process.env.PGUSER,password:process.env.PGPASSWORD,database:process.env.PGDATABASE,ssl:{rejectUnauthorized:false}});
+const c=new Client({host:process.env.PGHOST,port:+(process.env.PGPORT||5432),user:process.env.PGUSER,password:process.env.PGPASSWORD,database:process.env.PGDATABASE,ssl: require('../scripts/db-config').ssl});
 await c.connect(); await c.query('begin');
 const ok=async(n,f)=>{ await c.query('savepoint s'); try{ await f(); console.log('PASSOU ', n); }catch(e){ console.log('barrado ', n, '->', e.message); } await c.query('rollback to savepoint s'); };
 const u=(await c.query("insert into auth.users (id,email) values (gen_random_uuid(),'t-rls@exemplo.pt') returning id")).rows[0].id;
