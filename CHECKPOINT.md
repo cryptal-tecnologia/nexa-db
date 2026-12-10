@@ -1,7 +1,7 @@
 # CHECKPOINT — nexa-db
 
 Atualizado: 2026-12-10
-HEAD: e134c46 (origin/main) — commit pai; o proprio commit nao entra
+HEAD: 2c73ae1 (origin/main) — commit pai; o proprio commit nao entra
 Remote: git@github.com:cryptal-tecnologia/nexa-db.git
 
 ## Estado
@@ -50,6 +50,8 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
   service_role apenas.
 - Rate limit por usuario em deposito/saque (019): checa_rate + triggers, 5 depositos/
   3 saques por 60s; service_role ilimitado; idx_withdrawals_user. test-019 prova o corte.
+- Bateria completa em 2026-12-10: 15 testes verdes (flow2 excluido, build), incluindo
+  test-rollback-019 (ida-e-volta) e test-019-svc (service_role ilimitado).
 - Frontend web/ confirmado: deposito e saque fazem POST puro, status nunca vai
   no corpo; polling por GET. Nenhum PATCH/PUT nas paginas.
 
