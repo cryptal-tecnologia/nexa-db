@@ -50,8 +50,7 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
 
 ## A FALTA
 
-1. Corrigir test-flow2 ou dar-lhe seed no ledger (tem falso DIVERGE).
-2. Confirmar que o frontend web/ usa insert direto e nao update ao status.
+1. Confirmar que o frontend web/ usa insert direto e nao update ao status.
 
 ## Riscos abertos
 
