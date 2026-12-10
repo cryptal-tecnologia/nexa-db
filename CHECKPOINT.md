@@ -1,7 +1,7 @@
 # CHECKPOINT — nexa-db
 
 Atualizado: 2026-12-10
-HEAD: 2f10bb9 (origin/main) — commit pai; o proprio commit nao entra
+HEAD: 41b7087 (origin/main) — commit pai; o proprio commit nao entra
 Remote: git@github.com:cryptal-tecnologia/nexa-db.git
 
 ## Estado
@@ -58,8 +58,10 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
 ## Riscos abertos
 
 - Deposito/saque podem ser criados por authenticated sem limite de taxa (sem debounce).
-- reserva_diaria e cron nao revalidados desde as alteracoes de permissao.
-- accrue/accrual_diario e liberar_bonus_vencidos validados; motor fechado.
+- Reserva e accrual revalidados em 2026-12-10: proacl so postgres/service_role,
+  jobs com username postgres, runs succeeded sem falha, valores conferidos
+  (reserve 2500bps; accrual daily_rate_bps=100 sobre base 10000 = 100).
+- liberar_bonus_vencidos tambem revalidado; motor fechado.
 - Sem rollback de 015/016/018 escrito; desfazer = grant update + recriar policies.
 
 ## Restauro
