@@ -1,7 +1,7 @@
 # CHECKPOINT — nexa-db
 
 Atualizado: 2026-12-09
-HEAD: 3ca3e43 — commit pai; o proprio commit nao entra
+HEAD: 3c2f09f — commit pai; o proprio commit nao entra
 Remote: git@github.com:cryptal-tecnologia/nexa-db.git
 
 ## Estado
@@ -68,7 +68,11 @@ prepara um Postgres 16 efemero e aplica migrations com run.js.
 - CI: workflow com PostgreSQL 16, pg_cron e pg_net; bootstrap de auth/roles,
   migrations via run.js e bateria completa (exceto test-flow2.js). O runner respeita
   PGSSLMODE para suportar SSL desativado no container efemero.
-- Bateria completa em 2026-12-09: 16 testes verdes (flow2 excluido, build), incluindo
+- Restore v8 provado por tests/test-restore.js: snapshot deterministico com SHA-256,
+  COPY para CSV e volta em banco temporario; contagens de deposits, withdrawals,
+  transactions e wallets iguais, ledger conferido por balance_after. Bancos temporarios
+  removidos; snapshot de fixture em backups/2026-12-10T02-58-10-209Z.
+- Bateria completa em 2026-12-09: 17 testes verdes (flow2 excluido, build), incluindo
   test-rollback-019 (ida-e-volta) e test-019-svc (service_role ilimitado).
 - Frontend web/ confirmado: deposito e saque fazem POST puro, status nunca vai
   no corpo; polling por GET. Nenhum PATCH/PUT nas paginas.
@@ -76,9 +80,6 @@ prepara um Postgres 16 efemero e aplica migrations com run.js.
 ## A FALTA
 
 - Primeiro run do workflow no GitHub apos push; esta sessao nao tem Docker local.
-- Restore COPY v8 foi provado em bancos temporarios e gerou
-  `backups/2026-12-10T02-52-10-180Z`; o commit isolado da implementacao e docs e o
-  proximo item.
 
 ## Riscos abertos
 
