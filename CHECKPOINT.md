@@ -1,7 +1,7 @@
 # CHECKPOINT — nexa-db
 
 Atualizado: 2026-12-10
-HEAD: 2c73ae1 (origin/main) — commit pai; o proprio commit nao entra
+HEAD: 8c321a3 (origin/main) — commit pai; o proprio commit nao entra
 Remote: git@github.com:cryptal-tecnologia/nexa-db.git
 
 ## Estado
@@ -21,6 +21,12 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
   a disponivel; refunded (so de paid) repoe a disponivel. processing nao mexe em dinheiro.
 - Deposito confirmado abate divida (wallet_debt), com ledger em debt_settle.
 - Saldo tem de acompanhar a soma do ledger por column_affected.
+
+## Convenções
+
+- Rollback só pode apagar objeto que a própria migration comprovadamente criou.
+  Se puder preexistir, registrar/cravar a criação ou usar nome versionado
+  (`idx_<tabela>_<coluna>_<versao>`); testar preservação do estado anterior.
 
 ## Permissoes (estado atual)
 
@@ -50,6 +56,9 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
   service_role apenas.
 - Rate limit por usuario em deposito/saque (019): checa_rate + triggers, 5 depositos/
   3 saques por 60s; service_role ilimitado; idx_withdrawals_user. test-019 prova o corte.
+- Auditoria dos índices de rate: EXPLAIN usou Index Only Scan em idx_deposits_user;
+  a 001 cria esse índice e a 019 cria idx_withdrawals_user. test-rollback-019
+  confirma que o rollback preserva o primeiro e remove/recria apenas o segundo.
 - Bateria completa em 2026-12-10: 15 testes verdes (flow2 excluido, build), incluindo
   test-rollback-019 (ida-e-volta) e test-019-svc (service_role ilimitado).
 - Frontend web/ confirmado: deposito e saque fazem POST puro, status nunca vai

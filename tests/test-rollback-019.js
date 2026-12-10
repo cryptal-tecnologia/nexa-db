@@ -14,6 +14,7 @@ await chk('sem trigger de rate', async()=>(await q("select 1 from pg_trigger whe
 await chk('sem funcao checa_rate', async()=>(await q("select 1 from pg_proc where proname='checa_rate'")).length===0);
 await chk('sem settings de rate', async()=>(await q("select 1 from settings where key like 'rate_%'")).length===0);
 await chk('sem idx_withdrawals_user', async()=>(await q("select 1 from pg_indexes where indexname='idx_withdrawals_user'")).length===0);
+await chk('idx_deposits_user da 001 preservado', async()=>(await q("select indexdef from pg_indexes where schemaname='public' and indexname='idx_deposits_user'")).some(r=>/\(user_id, created_at desc\)$/i.test(r.indexdef)));
 await chk('authenticated sem insert/update direto', async()=>(await q("select has_table_privilege('authenticated','public.deposits','INSERT') i, has_table_privilege('authenticated','public.withdrawals','INSERT') w, has_column_privilege('authenticated','public.deposits','status','UPDATE') u")).every(r=>!r.i&&!r.w&&r.u));
 await chk('policies de update restauradas', async()=>(await q("select 1 from pg_policies where policyname in ('deposits_self_update','withdrawals_self_update')")).length===2);
 await chk('anon recupera acesso', async()=>(await q("select has_table_privilege('anon','public.wallet_debt','SELECT') a, has_table_privilege('anon','public.schema_migrations','SELECT') b")).every(r=>r.a&&r.b));
@@ -32,6 +33,8 @@ await c.query(R('018_liberar_bonus_guard.sql'));
 await c.query(R('019_rate_limit.sql'));
 await chk('017 passou (permissoes finais)', async()=>(await q("select has_table_privilege('authenticated','public.deposits','INSERT') i, has_table_privilege('authenticated','public.deposits','UPDATE') u")).every(r=>r.i&&!r.u));
 await chk('trigger de rate de volta', async()=>(await q("select 1 from pg_trigger where tgname in ('deposits_rate','withdrawals_rate')")).length===2);
+await chk('idx_deposits_user da 001 continua presente', async()=>(await q("select 1 from pg_indexes where schemaname='public' and indexname='idx_deposits_user'")).length===1);
+await chk('idx_withdrawals_user da 019 reaplicado', async()=>(await q("select indexdef from pg_indexes where schemaname='public' and indexname='idx_withdrawals_user'")).some(r=>/\(user_id, requested_at desc\)$/i.test(r.indexdef)));
 
 await c.query(R('099_validate.sql'));
 await c.query('rollback'); await c.end();
