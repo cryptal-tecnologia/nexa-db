@@ -1,7 +1,7 @@
 # CHECKPOINT — nexa-db
 
 Atualizado: 2026-12-10
-HEAD: 41b7087 (origin/main) — commit pai; o proprio commit nao entra
+HEAD: 3a576d8 (origin/main) — commit pai; o proprio commit nao entra
 Remote: git@github.com:cryptal-tecnologia/nexa-db.git
 
 ## Estado
@@ -57,7 +57,7 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
 
 ## Riscos abertos
 
-- Deposito/saque podem ser criados por authenticated sem limite de taxa (sem debounce).
+- Rate limit por usuario em deposito/saque implementado na 019 (checa_rate + triggers), testado: 5 depositos/3 saques por 60s; service_role sem limite. Indice idx_withdrawals_user criado.
 - Reserva e accrual revalidados em 2026-12-10: proacl so postgres/service_role,
   jobs com username postgres, runs succeeded sem falha, valores conferidos
   (reserve 2500bps; accrual daily_rate_bps=100 sobre base 10000 = 100).
