@@ -1,7 +1,7 @@
 # CHECKPOINT — nexa-db
 
 Atualizado: 2026-12-10
-HEAD: 3a576d8 (origin/main) — commit pai; o proprio commit nao entra
+HEAD: e134c46 (origin/main) — commit pai; o proprio commit nao entra
 Remote: git@github.com:cryptal-tecnologia/nexa-db.git
 
 ## Estado
@@ -31,7 +31,7 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
 
 ## Migracoes
 
-001..018 commitadas ate 69df025.
+001..019 commitadas (019 em e134c46).
 099_validate e inventario (imprime, nunca falha).
 
 ## FEITO
@@ -43,11 +43,13 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
 - Cliente cria deposito/saque (015); sem UPDATE ao cliente (016).
 - Testes: test-ledger, test-reabre, test-rls, test-cli, test-016, test-016b,
   test-flow2 (seed confirmado, falha a build em DIVERGE),
-  test-flow3 (limpo), test_liberar_bonus
+  test-flow3 (limpo), test-019, test-rollback-019, test_liberar_bonus
   (A libera, B travado insuficiente fica travado, C nao vencido intocado).
 - 018_liberar_bonus_guard: guarda de saldo em liberar_bonus_vencidos com
   reconciliacao de bonus marcados unlocked sem ledger. Recriada com permissao
   service_role apenas.
+- Rate limit por usuario em deposito/saque (019): checa_rate + triggers, 5 depositos/
+  3 saques por 60s; service_role ilimitado; idx_withdrawals_user. test-019 prova o corte.
 - Frontend web/ confirmado: deposito e saque fazem POST puro, status nunca vai
   no corpo; polling por GET. Nenhum PATCH/PUT nas paginas.
 
@@ -57,12 +59,12 @@ Ledger e carteira consistentes em cada passo (diff zero no test-flow3).
 
 ## Riscos abertos
 
-- Rate limit por usuario em deposito/saque implementado na 019 (checa_rate + triggers), testado: 5 depositos/3 saques por 60s; service_role sem limite. Indice idx_withdrawals_user criado.
 - Reserva e accrual revalidados em 2026-12-10: proacl so postgres/service_role,
   jobs com username postgres, runs succeeded sem falha, valores conferidos
   (reserve 2500bps; accrual daily_rate_bps=100 sobre base 10000 = 100).
 - liberar_bonus_vencidos tambem revalidado; motor fechado.
-- Sem rollback de 015/016/018 escrito; desfazer = grant update + recriar policies.
+- Rollback de 015..019 escrito em migrations/rollback_015_019.sql e testado ida-e-volta
+  (tests/test-rollback-019.js: 9 checagens de desfazer + reaplicacao com 017 valida).
 
 ## Restauro
 
