@@ -1,4 +1,4 @@
-require('dotenv').config({quiet:true, path: require('path').join(__dirname,'..','.env')});
+﻿require('dotenv').config({quiet:true, path: require('path').join(__dirname,'..','.env')});
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert/strict');
@@ -9,6 +9,7 @@ const targetJobs = [
   'cryptal-liberar-bonus',
   'cryptal-reserva-diaria',
   'cryptal-accrual-diario',
+  'cryptal-cron-failure-check',
 ];
 const client = new Client({
   host: process.env.PGHOST,
@@ -42,60 +43,69 @@ const client = new Client({
       [targetJobs]
     );
     assert.deepEqual(jobs.rows.map((row) => row.jobname).sort(), targetJobs.slice().sort(),
-      'os tres jobs monitorados devem existir');
+      'os quatro jobs monitorados devem existir');
+
+    const base = await client.query('select coalesce(max(runid), 0)::text as m from cron.job_run_details');
+    let nextRunId = BigInt(base.rows[0].m);
+    const insertRun = async (jobid, status, message, startAgo, endAgo) => {
+      nextRunId += 1n;
+      await client.query(
+        `insert into cron.job_run_details (runid, jobid, status, return_message, start_time, end_time)
+         values ($1, $2, $3, $4, now() - $5::interval, now() - $6::interval)`,
+        [nextRunId.toString(), jobid, status, message, startAgo, endAgo]
+      );
+      return nextRunId.toString();
+    };
 
     const runIds = [];
     for (const job of jobs.rows) {
-      const inserted = await client.query(
-        `insert into cron.job_run_details (jobid, status, return_message, start_time, end_time)
-         values ($1, 'failed', 'falha sintetica do teste', now() - interval '1 hour', now())
-         returning runid`,
-        [job.jobid]
-      );
-      runIds.push(inserted.rows[0].runid);
+      runIds.push(await insertRun(job.jobid, 'failed', 'falha sintetica do teste', '1 hour', '0'));
     }
 
-    const stale = await client.query(
-      `insert into cron.job_run_details (jobid, status, return_message, start_time, end_time)
-       values ($1, 'failed', 'falha antiga', now() - interval '25 hours', now() - interval '24 hours')
-       returning runid`,
-      [jobs.rows[0].jobid]
-    );
-    const succeeded = await client.query(
-      `insert into cron.job_run_details (jobid, status, return_message, start_time, end_time)
-       values ($1, 'succeeded', 'execucao correta', now() - interval '1 hour', now())
-       returning runid`,
-      [jobs.rows[0].jobid]
-    );
+    const stale = await insertRun(jobs.rows[0].jobid, 'failed', 'falha antiga', '25 hours', '24 hours');
+    const succeeded = await insertRun(jobs.rows[0].jobid, 'succeeded', 'execucao correta', '1 hour', '0');
 
     const first = await client.query('select * from public.verify_cron_failures_021()');
-    assert.equal(first.rowCount, 3, 'deve devolver as tres falhas recentes');
-    assert.deepEqual(first.rows.map((row) => row.job_name).sort(), targetJobs.slice().sort(),
-      'deve incluir bonus, reserva e accrual');
-    assert.equal(first.rows.some((row) => row.runid === stale.rows[0].runid), false,
-      'falha anterior a 24 horas deve ser ignorada');
-    assert.equal(first.rows.some((row) => row.runid === succeeded.rows[0].runid), false,
-      'execucao sucedida deve ser ignorada');
+    assert.ok(first.rowCount >= targetJobs.length,
+      `deve devolver ao menos as ${targetJobs.length} falhas recentes (retornou ${first.rowCount})`);
+    const returnedRunIds = new Set(first.rows.map((row) => row.runid));
+    for (const id of runIds) assert.ok(returnedRunIds.has(id), `falha recente ${id} deve aparecer`);
+    assert.equal(returnedRunIds.has(stale), false, 'falha anterior a 24 horas deve ser ignorada');
+    assert.equal(returnedRunIds.has(succeeded), false, 'execucao sucedida deve ser ignorada');
 
     const recorded = await client.query(
-      'select runid, job_name from public.cron_failure_alerts_021 where runid = any($1::bigint[])',
+      'select runid from public.cron_failure_alerts_021 where runid = any($1::bigint[])',
       [runIds]
     );
-    assert.equal(recorded.rowCount, 3, 'as falhas devolvidas devem ficar registradas');
+    assert.equal(recorded.rowCount, targetJobs.length, 'as falhas devolvidas devem ficar registradas');
+
+    const prunedRunId = '9223372036854770001';
+    await client.query(
+      `insert into public.cron_failure_alerts_021 (runid, jobid, job_name, status, return_message, started_at, ended_at)
+       values ($1, $2, $3, 'failed', 'poda', now() - interval '30 hours', now() - interval '29 hours')`,
+      [prunedRunId, jobs.rows[0].jobid, jobs.rows[0].jobname]
+    );
 
     const second = await client.query('select * from public.verify_cron_failures_021()');
     const recordedAgain = await client.query(
       'select count(*)::int as n from public.cron_failure_alerts_021 where runid = any($1::bigint[])',
       [runIds]
     );
-    assert.equal(second.rowCount, 3, 'repetir a verificacao deve continuar devolvendo as falhas');
-    assert.equal(recordedAgain.rows[0].n, 3, 'repetir a verificacao nao deve duplicar registros');
+    assert.equal(second.rows.filter((row) => runIds.includes(row.runid)).length, targetJobs.length,
+      'repetir a verificacao deve continuar devolvendo as falhas');
+    assert.equal(recordedAgain.rows[0].n, targetJobs.length, 'repetir a verificacao nao deve duplicar registros');
+
+    const pruned = await client.query(
+      'select count(*)::int as n from public.cron_failure_alerts_021 where runid = $1',
+      [prunedRunId]
+    );
+    assert.equal(pruned.rows[0].n, 0, 'registro anterior a 24h deve ser podado da tabela');
 
     await client.query(sql('rollback_021.sql'));
     const removed = await client.query(
       `select to_regclass('public.cron_failure_alerts_021') as table_name,
               to_regprocedure('public.verify_cron_failures_021()') as function_name,
-              (select count(*)::int from cron.job where jobname = 'nexa-cron-failure-check-021') as jobs`
+              (select count(*)::int from cron.job where jobname = 'cryptal-cron-failure-check') as jobs`
     );
     assert.equal(removed.rows[0].table_name, null, 'rollback deve remover a tabela da 021');
     assert.equal(removed.rows[0].function_name, null, 'rollback deve remover a funcao da 021');
@@ -105,7 +115,7 @@ const client = new Client({
     const reapplied = await client.query(
       `select to_regclass('public.cron_failure_alerts_021') as table_name,
               to_regprocedure('public.verify_cron_failures_021()') as function_name,
-              (select count(*)::int from cron.job where jobname = 'nexa-cron-failure-check-021') as jobs`
+              (select count(*)::int from cron.job where jobname = 'cryptal-cron-failure-check') as jobs`
     );
     assert.ok(reapplied.rows[0].table_name, 'migration deve recriar tabela apos rollback');
     assert.ok(reapplied.rows[0].function_name, 'migration deve recriar funcao apos rollback');
@@ -113,7 +123,7 @@ const client = new Client({
 
     await client.query('rollback');
     inTransaction = false;
-    console.log('PASS: falhas cron em 24h, registro idempotente e rollback/reaplicacao; transacao revertida');
+    console.log('PASS: falhas cron em 24h, registro idempotente, poda e rollback/reaplicacao; transacao revertida');
   } catch (error) {
     if (inTransaction) await client.query('rollback').catch(() => {});
     console.error('FAIL:', error.message);

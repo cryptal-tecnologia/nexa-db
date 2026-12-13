@@ -1,6 +1,6 @@
 # CHECKPOINT — nexa-db
 
-Atualizado: 2026-12-09
+Atualizado: 2026-12-10
 HEAD: 3c2f09f — commit pai; o proprio commit nao entra
 Remote: git@github.com:cryptal-tecnologia/nexa-db.git
 
@@ -61,10 +61,16 @@ prepara um Postgres 16 efemero e aplica migrations com run.js.
 - Auditoria dos índices de rate: EXPLAIN usou Index Only Scan em idx_deposits_user;
   a 001 cria esse índice e a 019 cria idx_withdrawals_user. test-rollback-019
   confirma que o rollback preserva o primeiro e remove/recria apenas o segundo.
-- 021: verify_cron_failures_021 filtra falhas das ultimas 24h em
-  cryptal-liberar-bonus, cryptal-reserva-diaria e cryptal-accrual-diario,
-  registra runid idempotentemente e e agendada a cada 15 minutos; teste cobre
-  filtro temporal/status, persistencia, idempotencia e rollback/reaplicacao.
+- 021: verify_cron_failures_021 varre as ultimas 24h de falhas em
+  cryptal-liberar-bonus, cryptal-reserva-diaria, cryptal-accrual-diario e no proprio
+  cryptal-cron-failure-check; registra runid idempotentemente (on conflict do nothing) e
+  poda registros com mais de 24h na mesma chamada. Migration idempotente (if not exists/
+  or replace), indice em started_at desc, job com nome fixo sem versao. test-021 cobre
+  filtro temporal/status, persistencia, idempotencia, poda e rollback/reaplicacao.
+  O teste injeta runid por max(runid) porque postgres nao tem USAGE em cron.runid_seq
+  (owner supabase_admin).
+- PENDENTE 021: cron_failure_alerts_021 so e legivel por service_role e o backend
+  ainda nao consulta; a migration entrega o registro, nao a notificacao.
 - CI: workflow com PostgreSQL 16, pg_cron e pg_net; bootstrap de auth/roles,
   migrations via run.js e bateria completa (exceto test-flow2.js). O runner respeita
   PGSSLMODE para suportar SSL desativado no container efemero.
@@ -94,3 +100,12 @@ prepara um Postgres 16 efemero e aplica migrations com run.js.
 
 Ver RESTORE.md. Backups com sha256 em backups/<stamp>. schema_migrations guarda
 versoes aplicadas. .env, _snap, backups e node_modules fora do git.
+
+## 2026-12-10 00:57 - pausa manual (bateria)
+Estado: 021 aplicada e verde no banco real (run.js OK, test-021 PASS, verify_cron_failures_021 executada, falha sintetica capturada, rollback limpo). Bateria: 17 testes, todos exit 0, 0 FAIL real - o classificador por '^PASS' era falso negativo e foi trocado por exit code.
+BANCO INTEGRO: 021 em schema_migrations, 4 jobs ativos, cron_failure_alerts_021 existe.
+ACHADO ABERTO: test-abate.js termina com soma do ledger 80000 contra saldo_disponivel 30000 - possivel divergencia ledger/wallet a investigar. test-refund2 mostra withdraw_refund -20000.
+RETOMAR EM: passo 5 (investigar test-abate abrindo tests\test-abate.js + test-ledger.js), depois 6 e 7. Testes sem assert proprio (016b, 019-svc, abate, conc, flow3, ledger, reabre, refund, refund2, rls) exigem leitura manual do output.
+
+## 2026-12-10 00:59 - achado test-abate FECHADO (falso positivo)
+Soma 80000 vs saldo 30000 = deposito de 50000 cujo saldo o proprio teste zerou com UPDATE direto em wallets, sem transacao compensatoria. Ledger consistente; nada a corrigir. Opcional futuro: fazer o teste usar RPC em vez de UPDATE cru.
