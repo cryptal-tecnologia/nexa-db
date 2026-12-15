@@ -27,7 +27,7 @@ const restoreOrder = [
   'transactions', 'referrals', 'accrual_log', 'bonuses', 'reserve',
 ];
 const quoted = (identifier) => `"${identifier.replace(/"/g, '""')}"`;
-const hashFile = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const hashFile = (file) => crypto.createHash('sha256').update(fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n')).digest('hex');
 const baseConfig = {
   host: process.env.PGHOST,
   port: Number(process.env.PGPORT || 5432),
