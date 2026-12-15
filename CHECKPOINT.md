@@ -116,3 +116,26 @@ RETOMAR EM: passo 5 (investigar test-abate abrindo tests\test-abate.js + test-le
 
 ## 2026-12-10 00:59 - achado test-abate FECHADO (falso positivo)
 Soma 80000 vs saldo 30000 = deposito de 50000 cujo saldo o proprio teste zerou com UPDATE direto em wallets, sem transacao compensatoria. Ledger consistente; nada a corrigir. Opcional futuro: fazer o teste usar RPC em vez de UPDATE cru.
+
+## 2026-12-15 - CI verde, sincronizacao fechada
+
+main == origin/main. CI run #5 verde em base limpa.
+
+CORRIGE o bloco "A FALTA" das secoes anteriores:
+- push dos commits: FEITO (0e1cbbd..cdf511f).
+- rate limit: JA EXISTIA desde a 019; test-019 cobre 5 depositos/60s e 3 saques/60s.
+- A FALTA real agora: 1) integracao PIX; 2) rollbacks de 008..018 (so 019 tem).
+
+FALHAS DE CI CORRIGIDAS NESTA SESSAO:
+- tests/probe-regress.js e tests/test_referral.js cravavam ssl:{rejectUnauthorized:false}
+  e ignoravam db-config, quebrando contra o Postgres sem TLS do CI. Passaram a usar
+  scripts/db-config.js.
+- tests/test-conc.js gerava ref_code em minusculo e violava users_ref_code_check. upper().
+- tests/test-restore.js lia fixture de backups/ (ignorado no git). Fixture versionado em
+  fixtures/restore-v8 e hash normalizado para LF.
+
+DIVERGENCIA DE BANCO:
+- users_ref_code_check estava ausente do banco real (drift por rollbacks). Recriada em
+  2026-12-15 apos conferir 0 linhas em minusculo.
+- 020 nunca existiu em commit algum; lacuna de numeracao e inofensiva, o CI filtra
+  [0-9][0-9][0-9]_ e nao casa com rollback_*.sql.
