@@ -50,3 +50,11 @@ O snapshot criado pelo teste é um fixture de validação baseado no schema v8, 
 único usuário sintético; ele prova o fluxo de cópia e restauração, mas não é um
 backup de dados de produção nem substitui o backup próprio das identidades do
 Supabase. `.env`, `backups/`, `_snap/` e `node_modules/` não fazem parte do Git.
+
+## Desfazer migrations
+
+A ordem inversa e obrigatoria: 025 -> 024 -> 023 -> 022 -> 021. A 025 devolve a
+claim sem o filtro de dead_at antes de a 024 remover claim e ack; a 022 so roda
+com a claim ja na versao sem dead_at. Cada arquivo rollback_NN.sql desfaz apenas
+a propria migration. A cadeia inteira esta coberta por tests/test-rollback-022.js,
+que aplica os cinco rollbacks e reaplica 021..025 dentro de uma transacao.

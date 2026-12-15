@@ -69,7 +69,7 @@ prepara um Postgres 16 efemero e aplica migrations com run.js.
   filtro temporal/status, persistencia, idempotencia, poda e rollback/reaplicacao.
   O teste injeta runid por max(runid) porque postgres nao tem USAGE em cron.runid_seq
   (owner supabase_admin).
-- PENDENTE 021: cron_failure_alerts_021 so e legivel por service_role e o backend
+- PENDENTE 021 (FECHADO 2026-12-13, ver consumidor abaixo): cron_failure_alerts_021 so e legivel por service_role e o backend
   ainda nao consulta; a migration entrega o registro, nao a notificacao.
 - CI: workflow com PostgreSQL 16, pg_cron e pg_net; bootstrap de auth/roles,
   migrations via run.js e bateria completa (exceto test-flow2.js). O runner respeita
@@ -100,6 +100,13 @@ prepara um Postgres 16 efemero e aplica migrations com run.js.
 
 Ver RESTORE.md. Backups com sha256 em backups/<stamp>. schema_migrations guarda
 versoes aplicadas. .env, _snap, backups e node_modules fora do git.
+
+Na direcao de desfazer, a ordem e obrigatoria e inversa a da aplicacao:
+025 -> 024 -> 023 -> 022 -> 021. Descer fora de ordem quebra (a 025 restaura a
+claim antiga antes de a 024 remover claim/ack; a 022 exige a claim ja sem dead_at).
+Cada rollback tem um unico dono de efeito e nao toca em objeto de outra versao.
+Cobertura: tests/test-rollback-021.js (021 e 025) e tests/test-rollback-022.js
+(cadeia inteira 025->021 com reaplicacao 021..025).
 
 ## 2026-12-10 00:57 - pausa manual (bateria)
 Estado: 021 aplicada e verde no banco real (run.js OK, test-021 PASS, verify_cron_failures_021 executada, falha sintetica capturada, rollback limpo). Bateria: 17 testes, todos exit 0, 0 FAIL real - o classificador por '^PASS' era falso negativo e foi trocado por exit code.
