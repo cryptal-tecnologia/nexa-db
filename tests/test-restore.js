@@ -10,7 +10,7 @@ const { from: copyFrom, to: copyTo } = require('pg-copy-streams');
 const { ssl } = require('../scripts/db-config');
 
 const repo = path.resolve(__dirname, '..');
-const sourceBackup = path.join(repo, 'backups', '2026-12-07T03-28-48-302Z');
+const sourceBackup = path.join(repo, 'fixtures', 'restore-v8');
 const sourceManifest = JSON.parse(fs.readFileSync(path.join(sourceBackup, 'manifest.json'), 'utf8'));
 const schemaFile = path.join(sourceBackup, 'schema.sql');
 const schemaSql = fs.readFileSync(schemaFile, 'utf8').replace(/^\uFEFF/, '');
