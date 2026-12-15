@@ -80,12 +80,23 @@ const client = new Client({
     assert.equal(recorded.rowCount, targetJobs.length, 'as falhas devolvidas devem ficar registradas');
 
     const prunedRunId = '9223372036854770001';
+    const notifiedOldId = '9223372036854770002';
+    const exhaustedOldId = '9223372036854770003';
     await client.query(
       `insert into public.cron_failure_alerts_021 (runid, jobid, job_name, status, return_message, started_at, ended_at)
-       values ($1, $2, $3, 'failed', 'poda', now() - interval '30 hours', now() - interval '29 hours')`,
+       values ($1, $2, $3, 'failed', 'poda pendente', now() - interval '30 hours', now() - interval '29 hours')`,
       [prunedRunId, jobs.rows[0].jobid, jobs.rows[0].jobname]
     );
-
+    await client.query(
+      `insert into public.cron_failure_alerts_021 (runid, jobid, job_name, status, return_message, started_at, ended_at, notified_at)
+       values ($1, $2, $3, 'failed', 'poda avisada', now() - interval '30 hours', now() - interval '29 hours', now() - interval '20 hours')`,
+      [notifiedOldId, jobs.rows[0].jobid, jobs.rows[0].jobname]
+    );
+    await client.query(
+      `insert into public.cron_failure_alerts_021 (runid, jobid, job_name, status, return_message, started_at, ended_at, notify_attempts)
+       values ($1, $2, $3, 'failed', 'poda esgotada', now() - interval '30 hours', now() - interval '29 hours', 5)`,
+      [exhaustedOldId, jobs.rows[0].jobid, jobs.rows[0].jobname]
+    );
     const second = await client.query('select * from public.verify_cron_failures_021()');
     const recordedAgain = await client.query(
       'select count(*)::int as n from public.cron_failure_alerts_021 where runid = any($1::bigint[])',
@@ -95,11 +106,23 @@ const client = new Client({
       'repetir a verificacao deve continuar devolvendo as falhas');
     assert.equal(recordedAgain.rows[0].n, targetJobs.length, 'repetir a verificacao nao deve duplicar registros');
 
-    const pruned = await client.query(
+    const pendenteVelha = await client.query(
       'select count(*)::int as n from public.cron_failure_alerts_021 where runid = $1',
       [prunedRunId]
     );
-    assert.equal(pruned.rows[0].n, 0, 'registro anterior a 24h deve ser podado da tabela');
+    assert.equal(pendenteVelha.rows[0].n, 1, 'registro anterior a 24h ainda sem aviso deve sobreviver a poda');
+
+    const avisadaVelha = await client.query(
+      'select count(*)::int as n from public.cron_failure_alerts_021 where runid = $1',
+      [notifiedOldId]
+    );
+    assert.equal(avisadaVelha.rows[0].n, 0, 'registro anterior a 24h ja avisado deve ser podado da tabela');
+
+    const esgotadaVelha = await client.query(
+      'select count(*)::int as n from public.cron_failure_alerts_021 where runid = $1',
+      [exhaustedOldId]
+    );
+    assert.equal(esgotadaVelha.rows[0].n, 0, 'registro anterior a 24h com 5 tentativas deve ser podado da tabela');
 
     await client.query(sql('rollback_021.sql'));
     const removed = await client.query(
