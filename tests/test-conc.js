@@ -6,7 +6,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const c=mk(); await c.connect(); await c.query('begin');
 const em='t-conc-'+Date.now()+'@exemplo.pt';
 const u=(await c.query("insert into auth.users (id,email) values (gen_random_uuid(),$1) returning id",[em])).rows[0].id;
-await c.query("insert into public.users (id,ref_code) values ($1,'T'||substr(md5(random()::text),1,12)) on conflict do nothing",[u]);
+await c.query("insert into public.users (id,ref_code) values ($1,upper('T'||substr(md5(random()::text),1,12))) on conflict do nothing",[u]);
 await c.query("insert into wallets (user_id) values ($1) on conflict do nothing",[u]);
 const d1=(await c.query("insert into deposits (user_id,amount,method) values ($1,50000,'pix') returning id",[u])).rows[0].id;
 await c.query("update deposits set status='confirmed' where id=$1",[d1]);
