@@ -33,7 +33,7 @@ async function saldos(id) {
 (async () => {
   c = new Client({
     host: process.env.PGHOST, port: process.env.PGPORT, database: process.env.PGDATABASE,
-    user: process.env.PGUSER, password: process.env.PGPASSWORD, ssl: { rejectUnauthorized: false }
+    user: process.env.PGUSER, password: process.env.PGPASSWORD, ssl: require('../scripts/db-config').ssl
   });
   await c.connect();
 

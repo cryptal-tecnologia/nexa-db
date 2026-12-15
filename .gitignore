@@ -5,3 +5,6 @@ backups/
 val.js
 
 scripts/inspect/_*.js
+logs/
+_*.js
+scripts/inspect/

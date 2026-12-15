@@ -43,20 +43,43 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Syntax check JS
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check run.js
+          node --check worker-alertas.js
+          while IFS= read -r f; do node --check "$f"; done < <(find scripts tests -maxdepth 1 -type f -name '*.js' -print | sort)
       - run: node scripts/ci-bootstrap.js
       - name: Apply migrations with run.js
         shell: bash
         run: |
           set -euo pipefail
-          for sql_file in migrations/[0-9][0-9][0-9]_*.sql; do
-            [[ "$sql_file" == "migrations/099_validate.sql" ]] && continue
+          export LC_ALL=C
+          mapfile -t sql_files < <(find migrations -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' ! -name '099_validate.sql' -print | sort)
+          for sql_file in "${sql_files[@]}"; do
             node run.js "$sql_file"
           done
       - name: Run database test suite
         shell: bash
         run: |
           set -euo pipefail
+          export LC_ALL=C
+          # SQL fixtures are intentionally omitted from this JavaScript loop.
+          # test_liberar_bonus.sql is plain SQL, but run.js commits it and records its filename; it has no rollback.
+          # test.sql uses psql-only directives (\set and \gset), so node run.js cannot execute it.
           while IFS= read -r test_file; do
-            [[ "$test_file" == "tests/test-flow2.js" ]] && continue
             node "$test_file"
-          done < <(find tests -maxdepth 1 -type f -name 'test-*.js' -print | sort)
+          done < <(find tests -maxdepth 1 -type f -name '*.js' ! -name 'probe-regress.js' -print | sort)
+      - name: Run grants probe with cleanup
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rc=$?; node tests/probe-regress.js reverte || true; exit $rc' EXIT
+          node tests/probe-regress.js aplica
+      - name: Log final schema diagnostics (non-gating)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # 099_validate.sql contains diagnostic SELECTs only, no assertions. run.js suppresses rows and reports execution status only.
+          node run.js migrations/099_validate.sql
