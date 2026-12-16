@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CRYPTAL — Dashboard</title>
+<title>CRYPTAL  Dashboard</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
 :root{--bg:#070a10;--c:#0e1420;--l:#1b2536;--t:#e9eff8;--d:#8695aa;--a:#00e6a8;--g:linear-gradient(135deg,#00e6a8,#3b82f6)}
@@ -47,19 +47,19 @@ main{max-width:1080px;margin:auto;padding:34px 20px 60px}
 <nav><div class="nw">
 <div class="lg">CRYPTAL</div>
 <div style="display:flex;gap:10px">
-<a href="indicacao.html" class="out">Indicações</a>
+<a href="indicacao.html" class="out">Indicacoes</a>
 <button class="out" onclick="sair()">Sair</button>
 </div>
 </div></nav>
 
 <main>
-<div class="hello" id="ola">Olá<small>Carregando seus dados...</small></div>
+<div class="hello" id="ola">Ola<small>Carregando seus dados...</small></div>
 <div class="warn" id="warn"></div>
 
 <div class="cards">
-<div class="card dis"><div class="k">Saldo disponível</div><div class="v" id="vDis">R$ 0,00</div></div>
-<div class="card tra"><div class="k">Saldo travado (bônus)</div><div class="v" id="vTra">R$ 0,00</div></div>
-<div class="card com"><div class="k">Comissões</div><div class="v" id="vCom">R$ 0,00</div></div>
+<div class="card dis"><div class="k">Saldo disponivel</div><div class="v" id="vDis">R$ 0,00</div></div>
+<div class="card tra"><div class="k">Saldo travado (bonus)</div><div class="v" id="vTra">R$ 0,00</div></div>
+<div class="card com"><div class="k">Comissoes</div><div class="v" id="vCom">R$ 0,00</div></div>
 </div>
 
 <div class="btns">
@@ -69,14 +69,14 @@ main{max-width:1080px;margin:auto;padding:34px 20px 60px}
 </div>
 
 <div class="box bonus" id="boxBonus" style="display:none">
-<h3>🔒 Bônus de primeiro depósito</h3>
-<div class="cd" id="cdBonus">—</div>
-<p>Seu bônus de 5% fica travado por 30 dias e não rende até destravar. Depois ele cai no saldo disponível automaticamente.</p>
+<h3> Bonus de primeiro deposito</h3>
+<div class="cd" id="cdBonus"></div>
+<p>Seu bonus de 5% fica travado por 30 dias e nao rende ate destravar. Depois ele cai no saldo disponivel automaticamente.</p>
 </div>
 
 <div class="box">
-<h3>Últimos lançamentos</h3>
-<div id="lista"><div class="vazio">Nenhum lançamento ainda.</div></div>
+<h3>Ultimos lancamentos</h3>
+<div id="lista"><div class="vazio">Nenhum lancamento ainda.</div></div>
 </div>
 </main>
 
@@ -86,7 +86,7 @@ const SB_KEY='sb_publishable_EsR0pPwXcLsunrkGW-87bg_ZEEtd42X';
 const tok=localStorage.getItem('cryptal_token');
 const H={'apikey':SB_KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'};
 
-const LABEL={deposit:'Depósito',withdraw:'Saque',withdraw_refund:'Estorno de saque',accrual:'Rendimento',referral_n1:'Comissão nível 1',referral_n2:'Comissão nível 2',referral_n3:'Comissão nível 3',bonus:'Bônus de primeiro depósito',bonus_unlock:'Bônus destravado',admin_credit:'Crédito manual',admin_debit:'Débito manual',debt_settle:'Quitação de dívida'};
+const LABEL={deposit:'Deposito',withdraw:'Saque',withdraw_refund:'Estorno de saque',accrual:'Rendimento',referral_n1:'Comissao nivel 1',referral_n2:'Comissao nivel 2',referral_n3:'Comissao nivel 3',bonus:'Bonus de primeiro deposito',bonus_unlock:'Bonus destravado',admin_credit:'Credito manual',admin_debit:'Debito manual',debt_settle:'Quitacao de divida'};
 
 function fmt(c){ return 'R$ '+(Number(c)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
@@ -96,10 +96,10 @@ function sair(){ localStorage.removeItem('cryptal_token'); location.href='entrar
   if(!tok){ location.href='entrar.html'; return; }
   try{
     const ru=await fetch(SB_URL+'/auth/v1/user',{headers:H});
-    if(!ru.ok) throw new Error('sem sessão');
+    if(!ru.ok) throw new Error('sem sessao');
     const user=await ru.json();
-    document.getElementById('ola').innerHTML='Olá, '+esc((user.email||'').split('@')[0])+
-      '<small>Bem-vindo de volta à CRYPTAL</small>';
+    document.getElementById('ola').innerHTML='Ola, '+esc((user.email||'').split('@')[0])+
+      '<small>Bem-vindo de volta a CRYPTAL</small>';
 
     const rw=await fetch(SB_URL+'/rest/v1/wallets?user_id=eq.'+user.id,{headers:H});
     const w=(await rw.json())[0];
@@ -129,7 +129,7 @@ function sair(){ localStorage.removeItem('cryptal_token'); location.href='entrar
     }
   }catch(e){
     const w=document.getElementById('warn');
-    w.textContent='⚠️ Não consegui ler seus dados ('+e.message+'). Verifique o RLS das tabelas.';
+    w.textContent=' Nao consegui ler seus dados ('+e.message+'). Verifique o RLS das tabelas.';
     w.style.display='block';
   }
 })();
@@ -139,7 +139,7 @@ function contar(alvo){
   const fim=new Date(alvo);
   const passo=()=>{
     let s=Math.floor((fim-new Date())/1000);
-    if(s<=0){ el.textContent='Destravado ✅'; return; }
+    if(s<=0){ el.textContent='Destravado '; return; }
     const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
     el.textContent=d+'d '+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m';
   };

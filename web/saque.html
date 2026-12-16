@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sacar — Cryptal</title>
+<title>Sacar  Cryptal</title>
 <style>
   :root{--bg:#07080d;--card:#0f1220;--line:#1e2235;--txt:#e8eaf2;--mut:#8b90a6;--ac:#3d7dff;--ok:#1fbf75}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -36,9 +36,9 @@
 </style>
 </head>
 <body>
-<header><a href="dashboard.html">←</a><h1>Sacar</h1></header>
+<header><a href="dashboard.html">&larr;</a><h1>Sacar</h1></header>
 <main>
-  <div class="saldo"><small>Disponível</small><b id="disp">—</b></div>
+  <div class="saldo"><small>Disponivel</small><b id="disp"></b></div>
 
   <div class="lbl">Valor</div>
   <div class="grid" id="presets">
@@ -48,24 +48,25 @@
     <button data-v="1000">R$ 1.000</button>
   </div>
   <div class="field"><span>R$</span><input id="valor" inputmode="decimal" placeholder="0,00"></div>
-  <div class="hint">Mínimo R$ 50,00. Debitado no pedido; devolvido se falhar.</div>
+  <div class="hint">Minimo R$ 50,00. Debitado no pedido; devolvido se falhar.</div>
 
-  <div class="lbl">Método</div>
+  <div class="lbl">Metodo</div>
   <div class="met" id="metodo">
     <button data-m="pix" class="on">PIX</button>
     <button data-m="usdc">USDC</button>
   </div>
 
   <div class="lbl" id="destLbl">Chave PIX</div>
-  <div class="field"><input id="dest" placeholder="CPF, e-mail, telefone ou chave aleatória"></div>
+  <div class="field"><input id="dest" placeholder="CPF, e-mail, telefone ou chave aleatoria"></div>
+  <div class="hint" id="destHint">Use uma chave do mesmo CPF/CNPJ do titular da conta.</div>
 
   <p class="erro oculto" id="erro"></p>
   <button class="cta" id="enviar">Solicitar saque</button>
 
   <div id="pag" class="oculto">
     <div class="box">
-      <div id="status" class="st">Pedido registado…</div>
-      <div class="hint" id="sub">Prazo típico: até 24h úteis.</div>
+      <div id="status" class="st">Pedido registrado</div>
+      <div class="hint" id="sub">Prazo tipico: ate 24h uteis.</div>
     </div>
   </div>
 </main>
@@ -90,7 +91,7 @@ async function carregar(){
     const w=(await r.json())[0];
     disp=w?Number(w.saldo_disponivel):0;
     el('disp').textContent='R$ '+fmtBR(disp/100);
-  }catch{falha('Não foi possível carregar o saldo.')}
+  }catch{falha('Nao foi possivel carregar o saldo.')}
 }
 function falha(m){const e=el('erro');e.textContent=m;e.classList.remove('oculto')}
 
@@ -110,8 +111,9 @@ el('metodo').addEventListener('click',e=>{
   metodo=b.dataset.m;
   el('metodo').querySelectorAll('button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on');
-  el('destLbl').textContent=metodo==='pix'?'Chave PIX':'Endereço USDC';
-  el('dest').placeholder=metodo==='pix'?'CPF, e-mail, telefone ou chave aleatória':'Endereço da carteira';
+  el('destLbl').textContent=metodo==='pix'?'Chave PIX':'Endereco USDC';
+  el('dest').placeholder=metodo==='pix'?'CPF, e-mail, telefone ou chave aleatoria':'Endereco da carteira';
+  el('destHint').textContent=metodo==='pix'?'Use uma chave do mesmo CPF/CNPJ do titular da conta.':'Rede Polygon (MATIC). Confira o endereco antes de enviar.';
 });
 
 el('enviar').addEventListener('click',async()=>{
@@ -119,11 +121,12 @@ el('enviar').addEventListener('click',async()=>{
   const reais=soNum(el('valor').value);
   const cent=Math.round(reais*100);
   const dest=el('dest').value.trim();
-  if(cent<5000)return falha('Valor mínimo é R$ 50,00.');
+  if(cent<5000)return falha('Valor minimo e R$ 50,00.');
   if(cent>disp)return falha('Saldo insuficiente para este valor.');
   if(dest.length<3)return falha('Indique a chave de destino.');
+  if(!confirm('Confirmar saque de R$ '+fmtBR(reais)+' via '+metodo.toUpperCase()+' para '+dest+'?'))return;
 
-  el('enviar').disabled=true; el('enviar').textContent='Enviando…';
+  el('enviar').disabled=true; el('enviar').textContent='Enviando';
   try{
     const r=await fetch(SB+'/rest/v1/withdrawals',{
       method:'POST',
@@ -151,12 +154,12 @@ async function checar(){
   const d=(await r.json())[0]; if(!d)return;
   const s=el('status');
   if(d.status==='paid'){
-    clearInterval(timer); s.textContent='Saque pago ✓'; s.classList.add('ok');
+    clearInterval(timer); s.textContent='Saque pago '; s.classList.add('ok');
     setTimeout(()=>location.href='dashboard.html',2200);
   }
-  if(d.status==='processing'){ s.textContent='Em processamento…' }
+  if(d.status==='processing'){ s.textContent='Em processamento' }
   if(d.status==='failed'){
-    clearInterval(timer); s.textContent='Saque falhou — valor devolvido ao saldo.';
+    clearInterval(timer); s.textContent='Saque falhou  valor devolvido ao saldo.';
     carregar(); el('pag').classList.add('oculto'); el('enviar').classList.remove('oculto');
     el('enviar').disabled=false; el('enviar').textContent='Solicitar saque';
   }

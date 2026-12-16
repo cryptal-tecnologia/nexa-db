@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Indicações — Cryptal</title>
+<title>Indicacoes  Cryptal</title>
 <style>
   :root{--bg:#07080d;--card:#0f1220;--line:#1e2235;--txt:#e8eaf2;--mut:#8b90a6;--ac:#3d7dff;--ok:#1fbf75}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -32,31 +32,31 @@
 </style>
 </head>
 <body>
-<header><a href="dashboard.html">←</a><h1>Indicações</h1></header>
+<header><a href="dashboard.html">&larr;</a><h1>Indicacoes</h1></header>
 <main>
-  <p class="mut" style="margin:0">Receba comissão em 3 níveis sobre os depósitos de quem entrar com o seu código.</p>
+  <p class="mut" style="margin:0">Receba comissao em 3 niveis sobre os depositos de quem entrar com o seu codigo.</p>
 
-  <div class="lbl">Seu código</div>
+  <div class="lbl">Seu codigo</div>
   <div class="card">
-    <div class="code" id="code">—</div>
+    <div class="code" id="code"></div>
     <div class="link" id="link"></div>
     <button class="cta" id="copiar">Copiar link de convite</button>
-    <button class="cta sec" id="copiarCod">Copiar só o código</button>
+    <button class="cta sec" id="copiarCod">Copiar so o codigo</button>
   </div>
 
   <p class="erro oculto" id="erro"></p>
 
-  <div class="lbl">Comissões por nível</div>
+  <div class="lbl">Comissoes por nivel</div>
   <div class="niv">
-    <div><small>Nível 1</small><b id="n1">—</b></div>
-    <div><small>Nível 2</small><b id="n2">—</b></div>
-    <div><small>Nível 3</small><b id="n3">—</b></div>
+    <div><small>Nivel 1</small><b id="n1"></b></div>
+    <div><small>Nivel 2</small><b id="n2"></b></div>
+    <div><small>Nivel 3</small><b id="n3"></b></div>
   </div>
 
-  <div class="lbl">Histórico de comissões</div>
+  <div class="lbl">Historico de comissoes</div>
   <div class="card"><ul class="lista" id="com"></ul></div>
 
-  <div class="lbl">Bónus de primeiro depósito</div>
+  <div class="lbl">Bonus de primeiro deposito</div>
   <div class="card"><ul class="lista" id="bon"></ul></div>
 </main>
 
@@ -83,13 +83,13 @@ async function carregar(){
 
     const ru=await fetch(SB+'/rest/v1/users?id=eq.'+j.id+'&select=ref_code',{headers:H});
     const uu=(await ru.json())[0];
-    if(!uu||!uu.ref_code)throw new Error('Código de indicação indisponível.');
+    if(!uu||!uu.ref_code)throw new Error('Codigo de indicacao indisponivel.');
     el('code').textContent=uu.ref_code;
     const base=location.origin+location.pathname.replace(/[^/]*$/,'');
     const link=base+'entrar.html?ref='+encodeURIComponent(uu.ref_code);
     el('link').textContent=link;
-    el('copiar').onclick=async()=>{ if(await copiar(link)) el('copiar').textContent='Copiado ✓'; else falha('Copie manualmente.') };
-    el('copiarCod').onclick=async()=>{ if(await copiar(uu.ref_code)) el('copiarCod').textContent='Copiado ✓'; else falha('Copie manualmente.') };
+    el('copiar').onclick=async()=>{ if(await copiar(link)) el('copiar').textContent='Copiado '; else falha('Copie manualmente.') };
+    el('copiarCod').onclick=async()=>{ if(await copiar(uu.ref_code)) el('copiarCod').textContent='Copiado '; else falha('Copie manualmente.') };
 
     const rr=await fetch(SB+'/rest/v1/referrals?referrer_id=eq.'+j.id+'&select=level,amount,created_at&order=created_at.desc&limit=50',{headers:H});
     const refs=await rr.json();
@@ -98,16 +98,16 @@ async function carregar(){
     el('n1').textContent=fmtBR(soma[1]); el('n2').textContent=fmtBR(soma[2]); el('n3').textContent=fmtBR(soma[3]);
 
     const ul=el('com');
-    if(!refs.length)ul.innerHTML='<li class="vazio">Sem comissões ainda.</li>';
-    else ul.innerHTML=refs.map(r=>'<li><span>Nível '+r.level+' · '+dt(r.created_at)+'</span><b>'+fmtBR(r.amount)+'</b></li>').join('');
+    if(!refs.length)ul.innerHTML='<li class="vazio">Sem comissoes ainda.</li>';
+    else ul.innerHTML=refs.map(r=>'<li><span>Nivel '+r.level+'  '+dt(r.created_at)+'</span><b>'+fmtBR(r.amount)+'</b></li>').join('');
 
     const rb=await fetch(SB+'/rest/v1/bonuses?user_id=eq.'+j.id+'&select=amount,locked_until,unlocked&order=created_at.desc',{headers:H});
     const bons=await rb.json();
     const bl=el('bon');
-    if(!bons.length)bl.innerHTML='<li class="vazio">Sem bónus.</li>';
+    if(!bons.length)bl.innerHTML='<li class="vazio">Sem bonus.</li>';
     else bl.innerHTML=bons.map(b=>{
       const livre=b.unlocked||new Date(b.locked_until)<=new Date();
-      return '<li><span>'+fmtBR(b.amount)+'</span><span class="mut">'+(livre?'liberado':'preso até '+dt(b.locked_until))+'</span></li>';
+      return '<li><span>'+fmtBR(b.amount)+'</span><span class="mut">'+(livre?'liberado':'preso ate '+dt(b.locked_until))+'</span></li>';
     }).join('');
   }catch(err){falha(err.message)}
 }

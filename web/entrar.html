@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CRYPTAL — Entrar</title>
+<title>CRYPTAL  Entrar</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
 :root{--bg:#070a10;--c:#0e1420;--l:#1b2536;--t:#e9eff8;--d:#8695aa;--a:#00e6a8;--g:linear-gradient(135deg,#00e6a8,#3b82f6)}
@@ -47,12 +47,12 @@ footer{border-top:1px solid var(--l);padding:22px 0;text-align:center;color:var(
   <div id="msg" class="msg"></div>
   <form id="fCad" onsubmit="return false">
     <h1>Criar sua conta</h1>
-    <p class="sub">Depósito mínimo de R$ 200. Bônus de 5% no primeiro depósito.</p>
+    <p class="sub">Deposito minimo de R$ 200. Bonus de 5% no primeiro deposito.</p>
     <div class="f"><label>Nome completo</label><input id="c_nome" placeholder="Como no documento"></div>
     <div class="f"><label>CPF</label><input id="c_cpf" placeholder="000.000.000-00" maxlength="14" oninput="mascCPF(this)"></div>
     <div class="f"><label>E-mail</label><input id="c_email" type="email" placeholder="voce@email.com"></div>
-    <div class="f"><label>Senha</label><input id="c_senha" type="password" placeholder="Mínimo 6 caracteres"></div>
-    <label class="chk"><input type="checkbox" id="c_ok"> Declaro que os dados são verdadeiros.</label>
+    <div class="f"><label>Senha</label><input id="c_senha" type="password" placeholder="Minimo 6 caracteres"></div>
+    <label class="chk"><input type="checkbox" id="c_ok"> Declaro que os dados sao verdadeiros.</label>
     <button class="b" id="bCad" onclick="cadastrar()">Criar conta</button>
   </form>
   <form id="fEnt" onsubmit="return false" style="display:none">
@@ -64,7 +64,7 @@ footer{border-top:1px solid var(--l);padding:22px 0;text-align:center;color:var(
   </form>
 </div>
 </main>
-<footer>CRYPTAL © 2026 — Motor de IA para operações em cripto e ações</footer>
+<footer>CRYPTAL  2026  Motor de IA para operacoes em cripto e acoes</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SB_URL='https://hmxytbtreyhqlwcugfsg.supabase.co';
@@ -80,44 +80,44 @@ function modo(m){const c=m==='cad';tbC.classList.toggle('on',c);tbE.classList.to
 function mostra(t,cl){const m=document.getElementById('msg');m.textContent=t;m.className='msg '+cl;m.style.display='block';}
 
 const refIndic=new URLSearchParams(location.search).get('ref');
-if(refIndic){const rb=document.getElementById('refBox');rb.textContent='🎁 Você foi indicado por '+refIndic+'.';rb.style.display='block';}
+if(refIndic){const rb=document.getElementById('refBox');rb.textContent=' Voce foi indicado por '+refIndic+'.';rb.style.display='block';}
 
 async function cadastrar(){
   mostra('','');
   const nome=c_nome.value.trim(),cpf=c_cpf.value.trim(),cpfDigits=cpf.replace(/\D/g,''),email=c_email.value.trim(),senha=c_senha.value;
-  if(!nome||!cpf||!email||!senha)return mostra('⚠️ Preencha todos os campos.','err');
-  if(!cpfValido(cpfDigits))return mostra('⚠️ CPF inválido. Confira os dígitos.','err');
-  if(senha.length<6)return mostra('⚠️ A senha precisa de 6+ caracteres.','err');
-  if(!c_ok.checked)return mostra('⚠️ Marque a declaração no final.','err');
+  if(!nome||!cpf||!email||!senha)return mostra(' Preencha todos os campos.','err');
+  if(!cpfValido(cpfDigits))return mostra(' CPF invalido. Confira os digitos.','err');
+  if(senha.length<6)return mostra(' A senha precisa de 6+ caracteres.','err');
+  if(!c_ok.checked)return mostra(' Marque a declaracao no final.','err');
   const btn=document.getElementById('bCad');btn.disabled=true;btn.textContent='Criando...';
   try{
     const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{cpf:cpfDigits,nome,codigo_indicacao:refIndic||null}}});
-    if(error){const detail=String(error.message||'');if(/users_cpf_key|cpf.*(duplicate|already|cadastrado)|duplicate key.*cpf/i.test(detail))throw new Error('CPF já cadastrado.');throw error;}
+    if(error){const detail=String(error.message||'');if(/users_cpf_key|cpf.*(duplicate|already|cadastrado)|duplicate key.*cpf/i.test(detail))throw new Error('CPF ja cadastrado.');throw error;}
     const accessToken=data.session?.access_token;
     if(accessToken){
       localStorage.setItem('cryptal_token',accessToken);
-      mostra('✅ Conta criada! Entrando...','ok');
+      mostra(' Conta criada! Entrando...','ok');
       setTimeout(()=>location.href='dashboard.html',600);
     }else{
-      mostra('✅ Conta criada. Confirme o e-mail antes de entrar.','ok');
+      mostra(' Conta criada. Confirme o e-mail antes de entrar.','ok');
       btn.disabled=false;btn.textContent='Criar conta';
     }
-  }catch(e){mostra('⚠️ '+e.message,'err');btn.disabled=false;btn.textContent='Criar conta';}
+  }catch(e){mostra(' '+e.message,'err');btn.disabled=false;btn.textContent='Criar conta';}
 }
 
 async function entrar(){
   mostra('','');
   const email=e_email.value.trim(),senha=e_senha.value;
-  if(!email||!senha)return mostra('⚠️ Preencha e-mail e senha.','err');
+  if(!email||!senha)return mostra(' Preencha e-mail e senha.','err');
   const btn=document.getElementById('bEnt');btn.disabled=true;btn.textContent='Entrando...';
   try{
     const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:H,body:JSON.stringify({email,password:senha})});
     const d=await r.json();
-    if(!r.ok)throw new Error(d.error_description||d.msg||d.message||'E-mail ou senha inválidos');
+    if(!r.ok)throw new Error(d.error_description||d.msg||d.message||'E-mail ou senha invalidos');
     localStorage.setItem('cryptal_token',d.access_token);
-    mostra('✅ Logado! Entrando...','ok');
+    mostra(' Logado! Entrando...','ok');
     setTimeout(()=>location.href='dashboard.html',400);
-  }catch(e){mostra('⚠️ '+e.message,'err');btn.disabled=false;btn.textContent='Entrar';}
+  }catch(e){mostra(' '+e.message,'err');btn.disabled=false;btn.textContent='Entrar';}
 }
 </script>
 </body>
