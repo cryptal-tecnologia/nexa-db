@@ -8,3 +8,7 @@ scripts/inspect/_*.js
 logs/
 _*.js
 scripts/inspect/
+
+# Local Netlify folder
+.netlify
+.agents/
