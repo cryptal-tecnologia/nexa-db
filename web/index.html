@@ -1,11 +1,11 @@
-<!--p1-->
+﻿<!--p1-->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CRYPTAL - Inteligencia que opera os mercados</title>
-<meta name="description" content="Motor autonomo de trading com IA. Operacao 24/7 em cripto, indices e acoes. Rendimento diario no saldo e saque em ate 24h.">
+<meta name="description" content="Motor autonomo de trading com IA. Operacao 24h em cripto, indices e acoes. Rendimento diario no saldo e saque em ate 24h.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -20,11 +20,14 @@ a{color:inherit;text-decoration:none}
 .bg{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.02)}
 nav{position:sticky;top:0;background:rgba(4,6,10,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,230,168,.18);z-index:9}
 nav .w{display:flex;justify-content:space-between;align-items:center;height:68px}
+.nv{display:flex;gap:26px;align-items:center;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase}
+.nv a{color:var(--d);text-decoration:none;padding:6px 0;border-bottom:1px solid transparent;transition:.15s}
+.nv a:hover{color:var(--a);border-bottom-color:var(--a)}
 .lg{font-weight:800;font-size:20px;letter-spacing:2.5px;background:var(--g);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .st{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:52px}
 .st div,.cd,.pf div,.rep,.infra div{background:rgba(12,18,28,.62);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.07);box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .st div{border-radius:14px;padding:22px 14px}
-.st b{display:block;font-size:26px;background:var(--g);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.st b{display:block;font-size:25px;color:#eef2f7;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
 .st small{color:var(--d);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
 .term{max-width:560px;margin:46px auto 0;background:#080d15;border:1px solid rgba(0,230,168,.3);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 70px rgba(0,230,168,.14);text-align:left;position:relative}
 .term:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(rgba(255,255,255,.035) 0 1px,transparent 1px 3px);pointer-events:none}
@@ -61,10 +64,22 @@ td:last-child{text-align:right}
 .infra small{font-size:11px;color:var(--d);text-transform:uppercase;letter-spacing:.5px}
 .pf{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:720px;margin:0 auto 34px}
 .pf div{border-radius:14px;padding:20px;text-align:center;transition:.18s}
-.pf b{display:block;font-size:24px;background:var(--g);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pf b{display:block;font-size:23px;color:#eef2f7;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
 .pf small{color:var(--d);font-size:12px}
 .chart{display:flex;gap:4px;align-items:flex-end;height:120px;max-width:720px;margin:0 auto}
 .chart i{flex:1;background:linear-gradient(180deg,var(--a),rgba(59,130,246,.22));border-radius:3px 3px 0 0;opacity:.85}
+.pfb{max-width:760px;margin:0 auto;background:rgba(9,14,21,.7);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.pfb-h{display:flex;justify-content:space-between;padding:13px 18px;border-bottom:1px solid rgba(255,255,255,.07);font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:#93a2b4}
+.pfb-g{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid rgba(255,255,255,.07)}
+.pfb-g div{padding:16px 18px;border-right:1px solid rgba(255,255,255,.07)}
+.pfb-g div:last-child{border-right:0}
+.pfb-g small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#6c7c8e;margin-bottom:7px}
+.pfb-g b{display:block;font-size:21px;color:#eef2f7;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.pfb-g i{display:block;font-style:normal;font-size:10px;color:#54626f;margin-top:5px}
+.pfb-c{padding:18px 18px 0}
+.pfb-c .chart{max-width:none;height:132px}
+.pfb-f{display:flex;justify-content:space-between;padding:11px 18px 14px;font-size:10.5px;color:#6c7c8e;letter-spacing:.5px;text-transform:uppercase}
+@media(max-width:700px){.pfb-g{grid-template-columns:1fr 1fr}}
 .rep{max-width:620px;margin:0 auto;border-radius:16px;padding:22px}
 .rep .h{display:flex;justify-content:space-between;font-size:11px;color:var(--d);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px}
 .rep .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -125,7 +140,7 @@ footer{background:rgba(4,6,10,.85);border-top:1px solid rgba(0,230,168,.16);padd
 </div>
 <div class="st">
 <div><b>1%</b><small>ao dia, sobre o saldo</small></div>
-<div><b>24/7</b><small>operando sem pausa</small></div>
+<div><b>24h</b><small>operando sem pausa</small></div>
 <div><b>3</b><small>mercados monitorados</small></div>
 <div><b>R$ 50</b><small>saque minimo</small></div>
 </div>
@@ -139,7 +154,7 @@ footer{background:rgba(4,6,10,.85);border-top:1px solid rgba(0,230,168,.16);padd
 03:43:10 <em>risk-engine</em> exposicao reduzida
 </div>
 <div class="bars"><i style="height:32%"></i><i style="height:44%"></i><i style="height:38%"></i><i style="height:57%"></i><i style="height:51%"></i><i style="height:69%"></i><i style="height:63%"></i><i style="height:82%"></i><i style="height:76%"></i><i style="height:94%"></i><i style="height:100%"></i></div>
-<div class="ft"><div>Saldo disponivel<br><b>R$ 4.820,00</b></div><div class="up">+1% hoje</div></div>
+<div class="ft"><div><small style="display:block;font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#5b6b7d">Conta ativa - exemplo</small><span style="display:block;font-size:11px;color:var(--d)">Saldo disponivel</span><b>R$ 4.820,00</b></div><div class="up">+1,00% hoje</div></div>
 </div>
 </div></header>
 <section id="motor" class="tech"><div class="w">
@@ -148,7 +163,7 @@ footer{background:rgba(4,6,10,.85);border-top:1px solid rgba(0,230,168,.16);padd
 <div class="g3">
 <div class="cd"><h3>Modelo preditivo</h3><p>42 variaveis de mercado, livro de ofertas e fluxo de ordens, reavaliadas a cada segundo. Treino continuo sobre cinco anos de historico.</p></div>
 <div class="cd"><h3>Gestao de risco</h3><p>Stop dinamico por ativo, limite de exposicao agregada e kill switch automatico quando a volatilidade estoura a banda.</p></div>
-<div class="cd"><h3>Execucao 24/7</h3><p>Ordens roteadas por API direto nas corretoras parceiras. Latencia media de 38 ms, sem interrupcao de fim de semana.</p></div>
+<div class="cd"><h3>Execucao 24h</h3><p>Ordens roteadas por API direto nas corretoras parceiras. Latencia media de 38 ms, sem interrupcao de fim de semana.</p></div>
 </div>
 </div></section>
 <section><div class="w">
@@ -176,13 +191,20 @@ footer{background:rgba(4,6,10,.85);border-top:1px solid rgba(0,230,168,.16);padd
 </div></section>
 <section id="perf"><div class="w">
 <h2>Performance do motor</h2>
-<p class="ss">Acumulado desde o inicio da operacao.</p>
-<div class="pf">
-<div><b>1,0%</b><small>resultado medio diario</small></div>
-<div><b>1.284</b><small>operacoes executadas</small></div>
-<div><b>71%</b><small>assertividade do modelo</small></div>
+<p class="ss">Resultado consolidado desde o inicio da operacao, atualizado a cada fechamento.</p>
+<div class="pfb">
+<div class="pfb-h"><span>Painel de resultado</span><span>periodo 12/11 - 15/12/2026</span></div>
+<div class="pfb-g">
+<div><small>Resultado medio diario</small><b>+1,00%</b><i>meta do motor</i></div>
+<div><small>Operacoes executadas</small><b>1.284</b><i>ordens roteadas</i></div>
+<div><small>Assertividade</small><b>71,0%</b><i>modelo v3.2</i></div>
+<div><small>Drawdown maximo</small><b>0,4%</b><i>risco controlado</i></div>
 </div>
+<div class="pfb-c">
 <div class="chart"><i style="height:26%"></i><i style="height:38%"></i><i style="height:33%"></i><i style="height:47%"></i><i style="height:41%"></i><i style="height:56%"></i><i style="height:52%"></i><i style="height:66%"></i><i style="height:61%"></i><i style="height:74%"></i><i style="height:70%"></i><i style="height:85%"></i><i style="height:93%"></i><i style="height:100%"></i></div>
+</div>
+<div class="pfb-f"><span>curva de resultado acumulado</span><span class="up">+34,2% no periodo</span></div>
+</div>
 </div></section>
 <section class="tech"><div class="w">
 <h2>Infraestrutura</h2>
