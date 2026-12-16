@@ -16,14 +16,16 @@ nav{border-bottom:1px solid var(--l);padding:18px 0}
 main{max-width:1080px;margin:auto;padding:34px 20px 60px}
 .hello{font-size:22px;font-weight:700;margin-bottom:4px}
 .hello small{display:block;font-size:14px;color:var(--d);font-weight:400;margin-top:4px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:26px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);margin:26px 0;background:rgba(9,14,21,.7);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;box-shadow:0 22px 55px rgba(0,0,0,.45)}
 @media(max-width:760px){.cards{grid-template-columns:1fr}}
-.card{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:24px}
-.card .k{font-size:13px;color:var(--d);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
-.card .v{font-size:30px;font-weight:800;letter-spacing:-.5px}
-.card.dis .v{background:var(--g);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card{padding:20px 22px;border-right:1px solid rgba(255,255,255,.07)}
+.card:last-child{border-right:0}
+@media(max-width:760px){.card{border-right:0;border-bottom:1px solid rgba(255,255,255,.07)}}
+.card .k{font-size:10.5px;color:#7d8b9c;margin-bottom:8px;text-transform:uppercase;letter-spacing:.7px}
+.card .v{font-size:26px;font-weight:600;letter-spacing:-.5px;color:#eef2f7;font-variant-numeric:tabular-nums}
+.card small{display:block;font-size:10.5px;color:#54626f;margin-top:6px}
 .card.tra .v{color:#f0b429}
-.card.com .v{color:#3b82f6}
+.card.com .v{color:#7fa8ff}
 .btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px}
 .b{display:inline-block;padding:13px 26px;border-radius:11px;font-weight:700;font-size:15px;cursor:pointer;border:none}
 .bp{background:var(--g);color:#03121b}
@@ -35,9 +37,9 @@ main{max-width:1080px;margin:auto;padding:34px 20px 60px}
 .bonus p{font-size:13.5px;color:var(--d);margin-top:6px}
 .row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--l);font-size:14.5px;gap:12px}
 .row:last-child{border:none}
-.row .pos{color:var(--a);font-weight:700;white-space:nowrap}
-.row .neg{color:#ef4444;font-weight:700;white-space:nowrap}
-.row .ze{color:var(--d);font-weight:700;white-space:nowrap}
+.row .pos{color:var(--a);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .neg{color:#ef4444;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .ze{color:var(--d);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .vazio{color:var(--d);font-size:14px;text-align:center;padding:20px}
 .warn{font-size:12.5px;color:#fca5a5;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);padding:10px 14px;border-radius:9px;margin-bottom:18px;display:none}
 </style>
@@ -57,9 +59,9 @@ main{max-width:1080px;margin:auto;padding:34px 20px 60px}
 <div class="warn" id="warn"></div>
 
 <div class="cards">
-<div class="card dis"><div class="k">Saldo disponivel</div><div class="v" id="vDis">R$ 0,00</div></div>
-<div class="card tra"><div class="k">Saldo travado (bonus)</div><div class="v" id="vTra">R$ 0,00</div></div>
-<div class="card com"><div class="k">Comissoes</div><div class="v" id="vCom">R$ 0,00</div></div>
+<div class="card dis"><div class="k">Saldo disponivel</div><div class="v" id="vDis">R$ 0,00</div><small>liberado para saque</small></div>
+<div class="card tra"><div class="k">Saldo travado</div><div class="v" id="vTra">R$ 0,00</div><small>bonus em carencia</small></div>
+<div class="card com"><div class="k">Comissoes</div><div class="v" id="vCom">R$ 0,00</div><small>saldo de indicacao</small></div>
 </div>
 
 <div class="btns">
