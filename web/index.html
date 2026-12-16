@@ -1,10 +1,11 @@
-﻿<!--p1-->
+<!--p1-->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CRYPTAL - Inteligencia que opera os mercados</title>
+<link rel="icon" type="image/png" href="marca.png">
 <meta name="description" content="Motor autonomo de trading com IA. Operacao 24h em cripto, indices e acoes. Rendimento diario no saldo e saque em ate 24h.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -23,7 +24,8 @@ nav .w{display:flex;justify-content:space-between;align-items:center;height:68px
 .nv{display:flex;gap:26px;align-items:center;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase}
 .nv a{color:var(--d);text-decoration:none;padding:6px 0;border-bottom:1px solid transparent;transition:.15s}
 .nv a:hover{color:var(--a);border-bottom-color:var(--a)}
-.lg{font-weight:800;font-size:20px;letter-spacing:2.5px;background:var(--g);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lg{display:block;line-height:0}
+.lg img{height:30px;width:auto;display:block}
 .st{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:52px}
 .st div,.cd,.pf div,.rep,.infra div{background:rgba(12,18,28,.62);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.07);box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .st div{border-radius:14px;padding:22px 14px}
@@ -102,12 +104,12 @@ details p{color:var(--d);font-size:14.5px;margin-top:10px}
 footer{background:rgba(4,6,10,.85);border-top:1px solid rgba(0,230,168,.16);padding:34px 0;text-align:center;color:var(--d);font-size:13px}
 .ftl{display:flex;gap:20px;justify-content:center;margin-bottom:14px;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
 @media(max-width:820px){.g3,.pf,.infra{grid-template-columns:1fr}}
-@media(max-width:700px){.st{grid-template-columns:1fr 1fr}.nv{display:none}}
+@media(max-width:700px){.st{grid-template-columns:1fr 1fr}.nv{display:none}.lg img{height:23px}}
 </style>
 </head>
 <body>
 <nav><div class="w">
-<div class="lg">CRYPTAL</div>
+<a href="index.html" class="lg"><img src="logo.png" alt="Cryptal Tecnologia"></a>
 <div class="nv"><a href="#motor">O motor</a><a href="#mercados">Mercados</a><a href="#perf">Performance</a><a href="#ind">Indique</a></div>
 <div style="display:flex;gap:10px">
 <a href="entrar.html" class="b bg" style="padding:10px 18px">Entrar</a>
