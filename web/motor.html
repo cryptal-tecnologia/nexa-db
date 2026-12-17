@@ -55,7 +55,7 @@ footer{max-width:1180px;margin:0 auto;padding:14px 20px 40px;font-size:11px;colo
 <div class="kv"><small>Posicao aberta</small><b id="pos">aguardando sinal</b></div>
 </div>
 <div class="pn">
-<div class="kv"><small>Operacoes</small><b id="ops">0</b></div>
+<div class="kv"><small>Operacoes por minuto</small><b id="ops">0</b></div>
 <div class="kv"><small>Assertividade</small><b id="wr">-</b></div>
 </div>
 </div>
@@ -72,7 +72,7 @@ footer{max-width:1180px;margin:0 auto;padding:14px 20px 40px;font-size:11px;colo
 <footer>Ambiente de demonstracao com serie sintetica de mercado. O resultado exibido acompanha o ciclo do motor.</footer>
 <script>
 const cv=document.getElementById('chart'), cx=cv.getContext('2d');
-let W=0,H=0,price=96420,candles=[],running=true,ops=0,wins=0,pl=0,mult=1,lat=38,posTxt=0;
+let W=0,H=0,price=96420,candles=[],running=true,ops=0,wins=0,pl=0,mult=1,lat=38,posTxt=0,otimes=[];
 const MAX=70, PAIRS=["BTC/USDT","ETH/USDT","SOL/USDT","NAS100","XRP/USDT"], NOT=482000;
 function size(){const r=cv.parentElement.getBoundingClientRect();W=r.width-16;H=r.height-16;cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}
 window.addEventListener("resize",size);
@@ -88,7 +88,7 @@ const last=candles[candles.length-1];if(last){const yl=y(last.c);cx.strokeStyle=
 function feed(side,pair,res,win){const f=document.getElementById("feed");const d=document.createElement("div");const t=new Date().toLocaleTimeString("pt-BR",{hour12:false});d.innerHTML=t+" <em>"+pair+"</em> "+side+" <span class=\""+(win?"w":"lo")+"\">"+res+"</span>";f.prepend(d);while(f.children.length>26)f.lastChild.remove()}
 function tick(){if(!running)return;price=price*(1+(Math.random()-.462)*.0014);candles.push(mk(price));price=candles[candles.length-1].c;if(candles.length>MAX)candles.shift();lat=28+Math.floor(Math.random()*25);document.getElementById("lat").textContent=lat+" ms";document.getElementById("px").textContent=fmt(price);
 posTxt++;
-if(posTxt%3===0){const pair=PAIRS[Math.floor(Math.random()*PAIRS.length)],long=Math.random()>.35,win=Math.random()<.71,delta=(.05+Math.random()*.38)/100;ops++;if(win)wins++;pl+=win?delta:-delta*.55;document.getElementById("ops").textContent=ops;document.getElementById("wr").textContent=Math.round(wins/ops*100)+"%";const s=document.getElementById("pl");const pct=(pl*100).toFixed(2).replace(".",",");s.textContent=(pl>=0?"+":"")+pct+"%";s.className=pl>=0?"pos":"neg";document.getElementById("pos").textContent=long?"comprado "+pair:"vendido "+pair;feed(long?"long":"short",pair,(win?"+":"-")+((delta*100)*(win?1:.55)).toFixed(2).replace(".",",")+"%",win)}draw()}
+if(posTxt%3===0){const pair=PAIRS[Math.floor(Math.random()*PAIRS.length)],long=Math.random()>.35,win=Math.random()<.71,delta=(.05+Math.random()*.38)/100;ops++;if(win)wins++;pl+=win?delta:-delta*.55;otimes.push(Date.now());otimes=otimes.filter(t=>Date.now()-t<60000);document.getElementById("ops").textContent=otimes.length;document.getElementById("wr").textContent=Math.round(wins/ops*100)+"%";const s=document.getElementById("pl");const pct=(pl*100).toFixed(2).replace(".",",");s.textContent=(pl>=0?"+":"")+pct+"%";s.className=pl>=0?"pos":"neg";document.getElementById("pos").textContent=long?"comprado "+pair:"vendido "+pair;feed(long?"long":"short",pair,(win?"+":"-")+((delta*100)*(win?1:.55)).toFixed(2).replace(".",",")+"%",win)}draw()}
 document.getElementById("pause").onclick=e=>{running=!running;e.target.textContent=running?"Pausar":"Retomar"};
 document.getElementById("speed").onclick=e=>{mult=mult===1?2:(mult===2?4:1);e.target.textContent="Velocidade x"+mult};
 function loop(){if(running)tick();setTimeout(loop,Math.round(700/mult))}
