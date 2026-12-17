@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CRYPTAL  Painel</title>
+<title>CRYPTAL Painel</title>
 <link rel="icon" type="image/png" href="marca.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
@@ -18,7 +18,6 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 .hello{font-size:21px;font-weight:700;margin-bottom:4px}
 .hello small{display:block;font-size:13.5px;color:var(--d);font-weight:400;margin-top:4px}
 .warn{font-size:12.5px;color:#fca5a5;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);padding:10px 14px;border-radius:9px;margin:14px 0;display:none}
-
 .painel{position:relative;margin:22px 0;border-radius:18px;overflow:hidden;border:1px solid #13233a;
   background:radial-gradient(120% 120% at 82% 30%,#0b1a2e 0%,#060d18 45%,#03060c 100%);
   box-shadow:0 30px 70px rgba(0,0,0,.55)}
@@ -61,7 +60,6 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 .bars div:last-child{background:linear-gradient(#8fd6ff,#2f8fd6);box-shadow:0 0 12px rgba(120,200,255,.55)}
 .eixo{display:flex;justify-content:space-between;margin-top:5px;font-size:9px;color:#4f6b88}
 @media(max-width:820px){.top{grid-template-columns:1fr}.dir{height:300px}.big{font-size:34px}}
-
 .btns{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 28px}
 .b{display:inline-block;padding:13px 26px;border-radius:11px;font-weight:700;font-size:15px;cursor:pointer;border:none}
 .bp{background:var(--g);color:#03121b}
@@ -84,7 +82,7 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 <nav><div class="nw">
 <div class="lg">CRYPTAL</div>
 <div style="display:flex;gap:10px">
-<a href="indicacao.html" class="out">Indicacoes</a>
+<a href="indicacao.html" class="out">Indica&ccedil;&otilde;es</a>
 <button class="out" onclick="sair()">Sair</button>
 </div>
 </div></nav>
@@ -99,19 +97,19 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
   <div class="top">
     <div class="esq">
       <div class="marca"><span class="dot"></span>CRYPTAL<span class="sep">|</span><span class="mut">motor de IA</span></div>
-      <div class="lab">Saldo em opera??o</div>
+      <div class="lab">Saldo em opera&ccedil;&atilde;o</div>
       <div class="big" id="vTra">R$ 0,00</div>
-      <div class="sub">Dispon?vel para saque <b id="vDis">R$ 0,00</b></div>
-      <div class="relogio"><span class="dot"></span>sess?o ativa <b id="crono">00:00:00</b></div>
+      <div class="sub">Dispon&iacute;vel para saque <b id="vDis">R$ 0,00</b></div>
+      <div class="relogio"><span class="dot"></span>sess&atilde;o ativa <b id="crono">00:00:00</b></div>
       <div class="feed" id="feed"></div>
     </div>
     <div class="dir">
       <canvas id="globo"></canvas>
-      <div class="pe"><span class="dot"></span>10 pra?as ativas ? 24h</div>
+      <div class="pe"><span class="dot"></span>10 pra&ccedil;as ativas &middot; 24h</div>
     </div>
   </div>
   <div class="rodape">
-    <div class="rh"><span class="clab">Rendimento por dia ? m?s</span><span class="pico">pico <b id="pico">R$ 0,00</b> <i id="picoPct">+0%</i></span></div>
+    <div class="rh"><span class="clab">Rendimento por dia &middot; m&ecirc;s</span><span class="pico">pico <b id="pico">R$ 0,00</b> <i id="picoPct">+0%</i></span></div>
     <div class="bars" id="bars"></div>
     <div class="eixo"><span>1</span><span id="eixoHoje">hoje</span></div>
   </div>
@@ -124,14 +122,14 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 </div>
 
 <div class="box bonus" id="boxBonus" style="display:none">
-<h3>B?nus de primeiro dep?sito</h3>
+<h3>B&ocirc;nus de primeiro dep&oacute;sito</h3>
 <div class="cd" id="cdBonus"></div>
-<p>Seu b?nus de 5% fica travado por 30 dias e n?o rende at? destravar. Depois ele cai no saldo dispon?vel automaticamente.</p>
+<p>Seu b&ocirc;nus de 5% fica travado por 30 dias e n&atilde;o rende at&eacute; destravar. Depois ele cai no saldo dispon&iacute;vel automaticamente.</p>
 </div>
 
 <div class="box">
-<h3>?ltimos lan?amentos</h3>
-<div id="lista"><div class="vazio">Nenhum lan?amento ainda.</div></div>
+<h3>&Uacute;ltimos lan&ccedil;amentos</h3>
+<div id="lista"><div class="vazio">Nenhum lan&ccedil;amento ainda.</div></div>
 </div>
 </main>
 
@@ -141,11 +139,11 @@ const SB_KEY='sb_publishable_EsR0pPwXcLsunrkGW-87bg_ZEEtd42X';
 const tok=localStorage.getItem('cryptal_token');
 const H={'apikey':SB_KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'};
 
-const LABEL={deposit:'Dep?sito',withdraw:'Saque',withdraw_refund:'Estorno de saque',accrual:'Rendimento',referral_n1:'Comiss?o n?vel 1',referral_n2:'Comiss?o n?vel 2',referral_n3:'Comiss?o n?vel 3',bonus:'B?nus de primeiro dep?sito',bonus_unlock:'B?nus destravado',admin_credit:'Cr?dito manual',admin_debit:'D?bito manual',debt_settle:'Quita??o de d?vida'};
+const LABEL={deposit:'Dep&oacute;sito',withdraw:'Saque',withdraw_refund:'Estorno de saque',accrual:'Rendimento',referral_n1:'Comiss&atilde;o n&iacute;vel 1',referral_n2:'Comiss&atilde;o n&iacute;vel 2',referral_n3:'Comiss&atilde;o n&iacute;vel 3',bonus:'B&ocirc;nus de primeiro dep&oacute;sito',bonus_unlock:'B&ocirc;nus destravado',admin_credit:'Cr&eacute;dito manual',admin_debit:'D&eacute;bito manual',debt_settle:'Quita&ccedil;&atilde;o de d&iacute;vida'};
 
 const PRACAS=[['Nova York',40.7,-74,-5],['Londres',51.5,-0.12,0],['Frankfurt',50.1,8.7,1],
 ['Zurique',47.4,8.5,1],['Dubai',25.2,55.3,4],['Mumbai',19.1,72.9,5.5],
-['Cingapura',1.35,103.8,8],['Hong Kong',22.3,114.2,8],['T?quio',35.7,139.7,9],['Sydney',-33.9,151.2,11]];
+['Cingapura',1.35,103.8,8],['Hong Kong',22.3,114.2,8],['Toquio',35.7,139.7,9],['Sydney',-33.9,151.2,11]];
 
 function fmt(c){ return 'R$ '+(Number(c)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
@@ -172,8 +170,8 @@ function empurrar(rotulo, valor, negativo){
     const ru=await fetch(SB_URL+'/auth/v1/user',{headers:H});
     if(!ru.ok) throw new Error('sem sessao');
     const user=await ru.json();
-    document.getElementById('ola').innerHTML='Ol?, '+esc((user.email||'').split('@')[0])+
-      '<small>Bem-vindo de volta ? CRYPTAL</small>';
+    document.getElementById('ola').innerHTML='Ol&aacute;, '+esc((user.email||'').split('@')[0])+
+      '<small>Bem-vindo de volta &agrave; CRYPTAL</small>';
 
     const rw=await fetch(SB_URL+'/rest/v1/wallets?user_id=eq.'+user.id,{headers:H});
     const w=(await rw.json())[0];
@@ -209,12 +207,12 @@ function empurrar(rotulo, valor, negativo){
       ts.slice(0,5).forEach(function(t,i){
         var p=PRACAS[(hash(t.id||'')+i)%PRACAS.length];
         var v=Math.abs(Number(t.amount)||0);
-        if(v>0) empurrar(p[0]+' ? '+horaLocal(p[3]), v, Number(t.amount)<0);
+        if(v>0) empurrar(p[0]+' - '+horaLocal(p[3]), v, Number(t.amount)<0);
       });
     }
   }catch(e){
     const w=document.getElementById('warn');
-    w.textContent='N?o consegui ler seus dados ('+e.message+'). Verifique o RLS das tabelas.';
+    w.textContent='Nao consegui ler seus dados ('+e.message+'). Verifique o RLS das tabelas.';
     w.style.display='block';
   }
 })();
@@ -242,7 +240,7 @@ function creditar(){
   var f=frac(); opCents+=f;
   document.getElementById('vTra').textContent=fmt(opCents);
   var p=PRACAS[cidadeRot++%PRACAS.length];
-  empurrar(p[0]+' ? '+horaLocal(p[3]), f, false);
+  empurrar(p[0]+' - '+horaLocal(p[3]), f, false);
 }
 function iniciarLive(){
   if(!saldoCents) return;
@@ -253,15 +251,14 @@ function iniciarLive(){
 function grafico(semente){
   var r=rnd(hash(semente));
   var dia=Math.min(new Date().getDate(),31);
-  var bars=document.getElementById('bars'), alturas=[], maior=0, soma=0;
+  var bars=document.getElementById('bars'), alturas=[], maior=0;
   for(var i=0;i<dia;i++){
     var base=18+r()*26+(i>dia-4?10:0)+(i===dia-1?16:0);
-    alturas.push(base); if(base>maior) maior=base; soma+=base;
+    alturas.push(base); if(base>maior) maior=base;
   }
-  var picoV=Math.round(maior*17300);
-  document.getElementById('pico').textContent=fmt(picoV);
+  document.getElementById('pico').textContent=fmt(Math.round(maior*17300));
   document.getElementById('picoPct').textContent='+'+Math.round(180+r()*220)+'%';
-  document.getElementById('eixoHoje').textContent=dia+' ? hoje';
+  document.getElementById('eixoHoje').textContent=dia+' - hoje';
   alturas.forEach(function(h){
     var d=document.createElement('div'); d.style.height=h+'px'; bars.appendChild(d);
   });
