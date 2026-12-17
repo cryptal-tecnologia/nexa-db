@@ -130,6 +130,7 @@ function sair(){ localStorage.removeItem('cryptal_token'); location.href='entrar
       holdCents=Array.isArray(hs)?hs.reduce(function(s,x){return s+Number(x.amount||0)},0):0;
       document.getElementById('vDis').textContent=fmt(disp-holdCents);
       document.getElementById('vTra').textContent=fmt(trav+holdCents);
+      opCents=trav+holdCents;
       document.getElementById('vCom').textContent=fmt(w.saldo_comissao||0);
       saldoCents=disp;iniciarLive();
     }
@@ -170,7 +171,7 @@ function contar(alvo){
   };
   passo(); setInterval(passo,1000);
 }
-var saldoCents=0, holdCents=0, liveT=null, seg=60;
+var saldoCents=0, holdCents=0, opCents=0, liveT=null, seg=60;
 function frac(){return Math.max(1, Math.round(saldoCents*0.01/1440))}
 function pintar(){
   document.getElementById('seg').textContent=seg;
@@ -179,8 +180,8 @@ function pintar(){
   document.getElementById('lvs').textContent='proximo credito em '+seg+'s';
 }
 function creditar(){
-  var f=frac(); saldoCents+=f;
-  document.getElementById('vDis').textContent=fmt(saldoCents-holdCents);
+  var f=frac(); opCents+=f;
+  document.getElementById('vTra').textContent=fmt(opCents);
   var el=document.getElementById('live');
   var fl=document.createElement('div');fl.className='float';fl.textContent='+ '+fmt(f);el.appendChild(fl);
   setTimeout(function(){fl.remove()},1500);
