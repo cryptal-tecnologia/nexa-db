@@ -15,6 +15,7 @@ const dep=(await c.query("insert into deposits (user_id,amount,method) values ($
 await c.query("set local role service_role"); await c.query("set local request.jwt.claims='{}'");
 await c.query("update deposits set status='confirmed' where id=$1",[seed]);
 console.log('1 confirmar deposito'); await c.query("update deposits set status='confirmed' where id=$1",[dep]); await chk(c,u);
+await c.query("update deposit_holds set released=true where user_id=$1",[u]);
 console.log('2 inserir saque 5000'); const w=(await c.query("insert into withdrawals (user_id,amount,method,destination) values ($1,5000,'pix','a@b.c') returning id",[u])).rows[0].id; await chk(c,u);
 console.log('3 processing'); await c.query("update withdrawals set status='processing' where id=$1",[w]); await chk(c,u);
 console.log('4 paid'); await c.query("update withdrawals set status='paid' where id=$1",[w]); await chk(c,u);

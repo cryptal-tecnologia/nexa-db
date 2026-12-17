@@ -14,6 +14,7 @@ try{
   await c.query("insert into wallets (user_id) values ($1) on conflict do nothing",[u]);
   const d1=(await c.query("insert into deposits (user_id,amount,method) values ($1,50000,'pix') returning id",[u])).rows[0].id;
   await c.query("update deposits set status='confirmed' where id=$1",[d1]);
+await c.query("update deposit_holds set released=true where user_id=$1",[u]);
   const w1=(await c.query("insert into withdrawals (user_id,amount,method,destination) values ($1,50000,'pix','x@y.z') returning id",[u])).rows[0].id;
   await c.query("update withdrawals set status='processing' where id=$1",[w1]);
   await c.query("update withdrawals set status='paid' where id=$1",[w1]);
