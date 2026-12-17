@@ -82,7 +82,7 @@ const H={apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/js
 const fmtBR=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2});
 const soNum=v=>Number(String(v).replace(/\./g,'').replace(',','.'))||0;
 const el=id=>document.getElementById(id);
-let metodo='pix', wid=null, timer=null, disp=0;
+let metodo='pix', wid=null, timer=null, disp=0, hold=0;
 
 async function carregar(){
   try{
@@ -91,7 +91,10 @@ async function carregar(){
     const r=await fetch(SB+'/rest/v1/wallets?user_id=eq.'+j.id+'&select=saldo_disponivel',{headers:H});
     const w=(await r.json())[0];
     disp=w?Number(w.saldo_disponivel):0;
-    el('disp').textContent='R$ '+fmtBR(disp/100);
+    const rh=await fetch(SB+'/rest/v1/deposit_holds?user_id=eq.'+j.id+'&released=eq.false&select=amount',{headers:H});
+    const hs=await rh.json();
+    hold=Array.isArray(hs)?hs.reduce(function(s,x){return s+Number(x.amount||0)},0):0;
+    el('disp').textContent='R$ '+fmtBR((disp-hold)/100);
   }catch{falha('Nao foi possivel carregar o saldo.')}
 }
 function falha(m){const e=el('erro');e.textContent=m;e.classList.remove('oculto')}
@@ -123,7 +126,7 @@ el('enviar').addEventListener('click',async()=>{
   const cent=Math.round(reais*100);
   const dest=el('dest').value.trim();
   if(cent<5000)return falha('Valor minimo e R$ 50,00.');
-  if(cent>disp)return falha('Saldo insuficiente para este valor.');
+  if(cent>disp-hold)return falha('Saldo insuficiente. O valor em operacao fica retido por 30 dias.');
   if(dest.length<3)return falha('Indique a chave de destino.');
   if(!confirm('Confirmar saque de R$ '+fmtBR(reais)+' via '+metodo.toUpperCase()+' para '+dest+'?'))return;
 

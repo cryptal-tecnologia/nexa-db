@@ -15,7 +15,7 @@ begin
 end;
 $$;
 
--- A) Estrutura, RLS e grants mínimos.
+-- A) Estrutura, RLS e grants m??nimos.
 select pg_temp.assert_true(
   (select count(*) = 10 from pg_tables where schemaname = 'public' and rowsecurity),
   'RLS deve estar ativa nas dez tabelas publicas'
@@ -148,6 +148,18 @@ select pg_temp.assert_true(
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
 
+
+do $$
+declare v_bloqueado boolean := false;
+begin
+  begin
+    insert into public.withdrawals (amount, method, destination) values (5000, 'pix', 'chave-teste');
+  exception when check_violation then v_bloqueado := true;
+  end;
+  if not v_bloqueado then raise exception 'saque deveria estar bloqueado por valor em operacao'; end if;
+end;
+$$;
+update public.deposit_holds set released = true;
 do $$
 declare
   v_bloqueado boolean := false;

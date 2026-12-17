@@ -73,8 +73,8 @@ main{max-width:1080px;margin:auto;padding:34px 20px 60px}
 <div class="warn" id="warn"></div>
 
 <div class="cards">
-<div class="card dis"><div class="k">Saldo disponivel</div><div class="v" id="vDis">R$ 0,00</div><small>liberado para saque</small></div>
-<div class="card tra"><div class="k">Saldo travado</div><div class="v" id="vTra">R$ 0,00</div><small>bonus em carencia</small></div>
+<div class="card dis"><div class="k">Disponivel para saque</div><div class="v" id="vDis">R$ 0,00</div><small>liberado para saque</small></div>
+<div class="card tra"><div class="k">Saldo em operacao</div><div class="v" id="vTra">R$ 0,00</div><small>capital em ciclo de 30 dias</small></div>
 <div class="card com"><div class="k">Comissoes</div><div class="v" id="vCom">R$ 0,00</div><small>saldo de indicacao</small></div>
 </div>
 <div class="live" id="live" style="display:none">
@@ -124,9 +124,14 @@ function sair(){ localStorage.removeItem('cryptal_token'); location.href='entrar
     const rw=await fetch(SB_URL+'/rest/v1/wallets?user_id=eq.'+user.id,{headers:H});
     const w=(await rw.json())[0];
     if(w){
-      document.getElementById('vDis').textContent=fmt(w.saldo_disponivel||0);
-      document.getElementById('vTra').textContent=fmt(w.saldo_travado||0);
-      document.getElementById('vCom').textContent=fmt(w.saldo_comissao||0);saldoCents=Number(w.saldo_disponivel||0);iniciarLive();
+      var disp=Number(w.saldo_disponivel||0), trav=Number(w.saldo_travado||0);
+      var rh=await fetch(SB_URL+'/rest/v1/deposit_holds?user_id=eq.'+user.id+'&released=eq.false&select=amount',{headers:H});
+      var hs=await rh.json();
+      holdCents=Array.isArray(hs)?hs.reduce(function(s,x){return s+Number(x.amount||0)},0):0;
+      document.getElementById('vDis').textContent=fmt(disp-holdCents);
+      document.getElementById('vTra').textContent=fmt(trav+holdCents);
+      document.getElementById('vCom').textContent=fmt(w.saldo_comissao||0);
+      saldoCents=disp;iniciarLive();
     }
 
     const rb=await fetch(SB_URL+'/rest/v1/bonuses?user_id=eq.'+user.id+'&unlocked=eq.false&select=amount,locked_until&order=locked_until.asc&limit=1',{headers:H});
@@ -165,7 +170,7 @@ function contar(alvo){
   };
   passo(); setInterval(passo,1000);
 }
-var saldoCents=0, liveT=null, seg=60;
+var saldoCents=0, holdCents=0, liveT=null, seg=60;
 function frac(){return Math.max(1, Math.round(saldoCents*0.01/1440))}
 function pintar(){
   document.getElementById('seg').textContent=seg;
@@ -175,7 +180,7 @@ function pintar(){
 }
 function creditar(){
   var f=frac(); saldoCents+=f;
-  document.getElementById('vDis').textContent=fmt(saldoCents);
+  document.getElementById('vDis').textContent=fmt(saldoCents-holdCents);
   var el=document.getElementById('live');
   var fl=document.createElement('div');fl.className='float';fl.textContent='+ '+fmt(f);el.appendChild(fl);
   setTimeout(function(){fl.remove()},1500);
