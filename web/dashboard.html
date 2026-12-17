@@ -165,7 +165,7 @@ function horaLocal(off){ var d=new Date(Date.now()+off*3600e3);
 function rnd(seed){ var x=seed>>>0; return function(){ x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0; return x/4294967296; }; }
 function hash(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 
-var saldoCents=0, holdCents=0, opCents=0, drip=0, resto=0, liveT=null, seg=60, cidadeRot=0;
+var saldoCents=0, holdCents=0, opCents=0, drip=0, resto=0, baseOp=0, liveT=null, seg=60, cidadeRot=0;
 function frac(){ return Math.max(1, Math.round(saldoCents*0.01/1440)); }
 
 function empurrar(rotulo, valor, negativo){
@@ -194,6 +194,7 @@ function empurrar(rotulo, valor, negativo){
       holdCents=Array.isArray(hs)?hs.reduce(function(s,x){return s+Number(x.amount||0)},0):0;
       document.getElementById('vDis').textContent=fmt(disp-holdCents);
       opCents=trav+holdCents;
+      baseOp=opCents;
       document.getElementById('vTra').textContent=fmt(opCents);
       saldoCents=disp;
       iniciarLive(); grafico(user.id);
@@ -259,7 +260,7 @@ function marcar(){
   document.getElementById('seg').textContent=seg+'s';
 }
 function tick(){
-  resto += saldoCents*0.01/86400;
+  resto += baseOp*0.01/86400;
   var f=Math.floor(resto);
   if(f<1) return;
   resto-=f; opCents+=f; drip+=f;
@@ -274,7 +275,7 @@ function fechar(){
   empurrar(p[0]+' - '+horaLocal(p[3]), drip, false); drip=0;
 }
 function iniciarLive(){
-  if(!saldoCents) return;
+  if(!opCents) return;
   pulso(); clearInterval(liveT); marcar();
   liveT=setInterval(function(){ seg--; if(seg<=0){ seg=60; fechar(); } tick(); marcar(); },1000);
 }
