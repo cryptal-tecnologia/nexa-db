@@ -38,6 +38,14 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 .relogio{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:10px;letter-spacing:.09em;
   text-transform:uppercase;color:#6d8aa9}
 .relogio b{font-variant-numeric:tabular-nums;color:#9fc4e8;letter-spacing:.06em}
+.pulso{position:relative;margin-top:12px}
+.pinfo{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#6d8aa9}
+.pinfo b{color:#bfe6ff;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.trilha{display:flex;gap:2px;margin-top:6px}
+.trilha i{flex:1;height:11px;border-radius:1px;background:rgba(140,180,230,.14);transition:background .25s,box-shadow .25s}
+.trilha i.on{background:linear-gradient(180deg,#8ff0ff,#2f8fd6);box-shadow:0 0 8px rgba(120,220,255,.8)}
+.pulo{position:absolute;right:0;top:-16px;font-size:11px;font-weight:700;color:var(--a);opacity:0;animation:sobe 1.4s ease-out forwards;pointer-events:none}
+@keyframes sobe{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-16px)}}
 .feed{margin-top:12px;height:126px;display:flex;flex-direction:column;gap:5px;overflow:hidden}
 .frow{display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:5px 9px;border-radius:6px;
   background:rgba(140,180,230,.055);border:1px solid rgba(140,180,230,.09);animation:in .35s ease}
@@ -101,6 +109,10 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
       <div class="big" id="vTra">R$ 0,00</div>
       <div class="sub">Dispon&iacute;vel para saque <b id="vDis">R$ 0,00</b></div>
       <div class="relogio"><span class="dot"></span>sess&atilde;o ativa <b id="crono">00:00:00</b></div>
+<div class="pulso" id="pulso">
+  <div class="pinfo"><span>pr&oacute;ximo fechamento</span><b id="seg">60s</b></div>
+  <div class="trilha" id="trilha"></div>
+</div>
       <div class="feed" id="feed"></div>
     </div>
     <div class="dir">
@@ -153,7 +165,7 @@ function horaLocal(off){ var d=new Date(Date.now()+off*3600e3);
 function rnd(seed){ var x=seed>>>0; return function(){ x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0; return x/4294967296; }; }
 function hash(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 
-var saldoCents=0, holdCents=0, opCents=0, liveT=null, seg=60, cidadeRot=0;
+var saldoCents=0, holdCents=0, opCents=0, drip=0, liveT=null, seg=60, cidadeRot=0;
 function frac(){ return Math.max(1, Math.round(saldoCents*0.01/1440)); }
 
 function empurrar(rotulo, valor, negativo){
@@ -236,16 +248,33 @@ setInterval(function(){
     .map(function(n){return String(n).padStart(2,'0')}).join(':');
 },1000);
 
-function creditar(){
-  var f=frac(); opCents+=f;
+function pulso(){
+  var t=document.getElementById('trilha');
+  if(t.children.length) return;
+  for(var i=0;i<40;i++) t.appendChild(document.createElement('i'));
+}
+function marcar(){
+  var t=document.getElementById('trilha'), ativos=Math.round((60-seg)/60*40);
+  for(var i=0;i<t.children.length;i++) t.children[i].className=i<ativos?'on':'';
+  document.getElementById('seg').textContent=seg+'s';
+}
+function tick(){
+  var f=Math.max(1, Math.round(frac()/60));
+  opCents+=f; drip+=f;
   document.getElementById('vTra').textContent=fmt(opCents);
+  var box=document.getElementById('pulso');
+  var fl=document.createElement('div'); fl.className='pulo'; fl.textContent='+ '+fmt(f);
+  box.appendChild(fl); setTimeout(function(){fl.remove()},1400);
+}
+function fechar(){
+  if(!drip) return;
   var p=PRACAS[cidadeRot++%PRACAS.length];
-  empurrar(p[0]+' - '+horaLocal(p[3]), f, false);
+  empurrar(p[0]+' - '+horaLocal(p[3]), drip, false); drip=0;
 }
 function iniciarLive(){
   if(!saldoCents) return;
-  clearInterval(liveT);
-  liveT=setInterval(function(){ seg--; if(seg<=0){ creditar(); seg=60 } },1000);
+  pulso(); clearInterval(liveT); marcar();
+  liveT=setInterval(function(){ seg--; if(seg<=0){ seg=60; fechar(); } tick(); marcar(); },1000);
 }
 
 function grafico(semente){
