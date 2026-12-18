@@ -29,6 +29,9 @@ h1{font-size:22px;margin-bottom:4px}
 .ok{background:rgba(0,230,168,.08);border:1px solid rgba(0,230,168,.3);color:#7ff0c9}
 .err{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
 </style>
+.linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.b.mini{padding:10px 14px;font-size:13px}
+#cod{width:110px;text-align:center;letter-spacing:4px;font-size:17px}
 </head>
 <body>
 
@@ -48,7 +51,11 @@ h1{font-size:22px;margin-bottom:4px}
 <div class="box">
   <div class="f"><label>Nome completo</label><input id="nome" maxlength="80" autocomplete="name"></div>
   <div class="f"><label>Celular</label><input id="phone" type="tel" inputmode="numeric" maxlength="16" placeholder="(21) 99999-9999"><small>Usado para contato e avisos.</small></div>
-  <div class="f"><label>E-mail</label><input id="email" type="email" autocomplete="email"><small>Se trocar, o novo e-mail vale para o login depois da confirma&ccedil;&atilde;o.</small></div>
+  <div class="f"><label>E-mail</label><input id="email" type="email" autocomplete="email"><small>Troque com c&oacute;digo de confirma&ccedil;&atilde;o; o novo e-mail passa a valer para o login.</small></div>
+  <div class="f"><label>Confirmar novo e-mail</label>
+    <div class="linha"><button class="b mini" id="btnCod" type="button">Enviar c&oacute;digo</button><button class="b mini" id="btnConf" type="button">Confirmar</button><input id="cod" maxlength="6" inputmode="numeric" placeholder="000000"></div>
+    <small>Enviamos 6 d&iacute;gitos ao novo e-mail. O login s&oacute; muda depois da confirma&ccedil;&atilde;o.</small>
+  </div>
   <div class="f"><label>CPF</label><input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><small>Necess&aacute;rio para saque.</small></div>
   <div class="f"><label>Chave PIX</label><input id="pix" maxlength="80"><small>Chave para receber saques.</small></div>
   <button class="b" id="salvar">Salvar dados</button>
@@ -105,18 +112,35 @@ async function renovar(){
     var email=document.getElementById('email').value.trim().toLowerCase();
     if(cpf && cpf.length!==11){ msg('CPF precisa de 11 d&iacute;gitos.'); b.disabled=false; b.textContent='Salvar dados'; return; }
     if(phone && phone.length<10){ msg('Celular incompleto.'); b.disabled=false; b.textContent='Salvar dados'; return; }
-    var emailMudou = !!email && email!==(u.email||'').toLowerCase();
     var corpo={nome:nome,phone:phone,cpf:cpf,pix_key:pix};
     var r=await fetch(SB_URL+'/rest/v1/users?id=eq.'+u.id,{method:'PATCH',headers:Object.assign({},H,{'Prefer':'return=representation'}),body:JSON.stringify(corpo)});
     if(!r.ok){ var e=await r.json().catch(function(){return{}}); msg('N&atilde;o foi poss&iacute;vel salvar: '+(e.message||r.status)); b.disabled=false; b.textContent='Salvar dados'; return; }
     var volta=await r.json().catch(function(){return []});
     if(!Array.isArray(volta)||!volta.length){ msg('Nao gravou nada. Se a sessao expirou, entre novamente.'); b.disabled=false; b.textContent='Salvar dados'; return; }
-    if(emailMudou){
-      var ra=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:H,body:JSON.stringify({email:email})});
-      if(ra.ok){ await fetch(SB_URL+'/rest/v1/users?id=eq.'+u.id,{method:'PATCH',headers:H,body:JSON.stringify({email:email})}); msg('Dados salvos. Confirme o novo e-mail para us&aacute;-lo no login.',true); }
-      else msg('Dados salvos, mas o e-mail de login n&atilde;o mudou.',false);
-    } else msg('Dados salvos.',true);
+    msg('Dados salvos.',true);
     b.disabled=false; b.textContent='Salvar dados';
+  });
+  var emailAtual=(u.email||'').toLowerCase();
+  document.getElementById('btnCod').addEventListener('click',async function(){
+    var novo=document.getElementById('email').value.trim().toLowerCase();
+    if(!novo||novo===emailAtual){ msg('Digite um e-mail diferente do atual.'); return; }
+    var b=this; b.disabled=true; b.textContent='Enviando...';
+    var r=await fetch(SB_URL+'/functions/v1/email-codigo',{method:'POST',headers:H,body:JSON.stringify({novo_email:novo})});
+    var d=await r.json().catch(function(){return{}});
+    if(r.ok) msg('Codigo enviado para '+novo+'. Confira a caixa de entrada.',true);
+    else msg('Nao foi possivel enviar: '+(d.erro||r.status));
+    b.disabled=false; b.textContent='Enviar codigo';
+  });
+  document.getElementById('btnConf').addEventListener('click',async function(){
+    var novo=document.getElementById('email').value.trim().toLowerCase();
+    var cod=document.getElementById('cod').value.trim();
+    if(!cod){ msg('Digite o codigo recebido.'); return; }
+    var b=this; b.disabled=true; b.textContent='Confirmando...';
+    var r=await fetch(SB_URL+'/functions/v1/email-codigo',{method:'POST',headers:H,body:JSON.stringify({novo_email:novo,codigo:cod})});
+    var d=await r.json().catch(function(){return{}});
+    if(r.ok){ emailAtual=novo; u.email=novo; document.getElementById('cod').value=''; msg('E-mail atualizado. Use o novo no proximo login.',true); }
+    else msg('Nao foi possivel: '+(d.erro||r.status));
+    b.disabled=false; b.textContent='Confirmar';
   });
 })();
 </script>
