@@ -226,6 +226,7 @@ async function renovar(){
   try{
     const ru=await fetch(SB_URL+'/auth/v1/user',{headers:H});
     if(!ru.ok) throw new Error('sem sessao');
+    const user=await ru.json();
     const rn=await fetch(SB_URL+'/rest/v1/users?id=eq.'+user.id+'&select=nome',{headers:H});
     const no=(await rn.json())[0]||{};
     var apelido=(no.nome||'').trim().split(' ')[0] || (user.email||'').split('@')[0];
