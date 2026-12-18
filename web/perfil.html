@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRYPTAL Dados</title>
+<link rel="icon" type="image/png" href="marca.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+:root{--bg:#05080e;--c:#0b111b;--l:#16202f;--t:#e9eff8;--d:#8695aa;--a:#00e6a8;--g:linear-gradient(135deg,#00e6a8,#3b82f6)}
+body{background:var(--bg);color:var(--t);line-height:1.5;min-height:100vh}
+a{color:inherit;text-decoration:none}
+nav{border-bottom:1px solid var(--l);padding:16px 0}
+.nw{max-width:760px;margin:auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center}
+.lg{font-weight:800;font-size:19px;letter-spacing:.14em}
+.out{font-size:13px;color:var(--d);border:1px solid var(--l);padding:8px 16px;border-radius:9px;cursor:pointer;background:none}
+main{max-width:760px;margin:auto;padding:28px 20px 60px}
+h1{font-size:22px;margin-bottom:4px}
+.sub{font-size:13.5px;color:var(--d);margin-bottom:22px}
+.box{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:24px}
+.f{margin-bottom:16px}
+.f label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#6d8aa9;margin-bottom:6px}
+.f input{width:100%;background:#070d16;border:1px solid #1d3350;border-radius:10px;padding:12px 14px;color:#eef4fd;font-size:15px;font-family:inherit;outline:none}
+.f input:focus{border-color:#2f6fb8}
+.f small{display:block;font-size:10.5px;color:#54626f;margin-top:5px}
+.b{display:inline-block;padding:13px 26px;border-radius:11px;font-weight:700;font-size:15px;cursor:pointer;border:none;background:var(--g);color:#03121b}
+.b:disabled{opacity:.6}
+.msg{font-size:13px;padding:11px 14px;border-radius:9px;margin-bottom:16px;display:none}
+.ok{background:rgba(0,230,168,.08);border:1px solid rgba(0,230,168,.3);color:#7ff0c9}
+.err{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+</style>
+</head>
+<body>
+
+<nav><div class="nw">
+<a href="dashboard.html" class="lg">CRYPTAL</a>
+<div style="display:flex;gap:10px">
+<a href="dashboard.html" class="out">Painel</a>
+<button class="out" onclick="sair()">Sair</button>
+</div>
+</div></nav>
+
+<main>
+<h1>Meus dados</h1>
+<div class="sub">Atualize seus dados de contato e pagamento.</div>
+<div class="msg" id="msg"></div>
+
+<div class="box">
+  <div class="f"><label>Nome completo</label><input id="nome" maxlength="80" autocomplete="name"></div>
+  <div class="f"><label>Celular</label><input id="phone" type="tel" inputmode="numeric" maxlength="16" placeholder="(21) 99999-9999"><small>Usado para contato e avisos.</small></div>
+  <div class="f"><label>E-mail</label><input id="email" type="email" autocomplete="email"><small>Se trocar, o novo e-mail vale para o login depois da confirma&ccedil;&atilde;o.</small></div>
+  <div class="f"><label>CPF</label><input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><small>Necess&aacute;rio para saque.</small></div>
+  <div class="f"><label>Chave PIX</label><input id="pix" maxlength="80"><small>Chave para receber saques.</small></div>
+  <button class="b" id="salvar">Salvar dados</button>
+</div>
+</main>
+
+<script>
+const SB_URL='https://hmxytbtreyhqlwcugfsg.supabase.co';
+const SB_KEY='sb_publishable_EsR0pPwXcLsunrkGW-87bg_ZEEtd42X';
+const tok=localStorage.getItem('cryptal_token');
+const H={'apikey':SB_KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'};
+
+function sair(){ localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html'; }
+function soDigitos(v){ return String(v||'').replace(/\D/g,''); }
+function msg(txt,ok){ var m=document.getElementById('msg'); m.textContent=txt; m.className='msg '+(ok?'ok':'err'); m.style.display='block'; }
+function fone(v){ var d=soDigitos(v).slice(0,11); if(d.length>10) return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7); if(d.length>6) return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6); if(d.length>2) return '('+d.slice(0,2)+') '+d.slice(2); return d; }
+function cpfM(v){ var d=soDigitos(v).slice(0,11); return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); }
+
+async function renovar(){
+  var r=localStorage.getItem('cryptal_refresh');
+  if(!r) return false;
+  var x=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:r})});
+  if(!x.ok) return false;
+  var d=await x.json();
+  localStorage.setItem('cryptal_token',d.access_token);
+  if(d.refresh_token) localStorage.setItem('cryptal_refresh',d.refresh_token);
+  H.Authorization='Bearer '+d.access_token;
+  return true;
+}
+
+(async function(){
+  if(!tok && !localStorage.getItem('cryptal_refresh')){ location.href='entrar.html'; return; }
+  if(!(await renovar())){ localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html'; return; }
+  var ru=await fetch(SB_URL+'/auth/v1/user',{headers:H});
+  if(!ru.ok){ location.href='entrar.html'; return; }
+  var u=await ru.json();
+  var rp=await fetch(SB_URL+'/rest/v1/users?id=eq.'+u.id+'&select=nome,phone,email,cpf,pix_key',{headers:H});
+  var p=(await rp.json())[0]||{};
+  document.getElementById('nome').value=p.nome||'';
+  document.getElementById('phone').value=fone(p.phone);
+  document.getElementById('email').value=p.email||u.email||'';
+  document.getElementById('cpf').value=cpfM(p.cpf);
+  document.getElementById('pix').value=p.pix_key||'';
+
+  document.getElementById('phone').addEventListener('input',function(){ this.value=fone(this.value); });
+  document.getElementById('cpf').addEventListener('input',function(){ this.value=cpfM(this.value); });
+
+  document.getElementById('salvar').addEventListener('click',async function(){
+    var b=this; b.disabled=true; b.textContent='Salvando...';
+    var nome=document.getElementById('nome').value.trim();
+    var phone=soDigitos(document.getElementById('phone').value);
+    var cpf=soDigitos(document.getElementById('cpf').value);
+    var pix=document.getElementById('pix').value.trim();
+    var email=document.getElementById('email').value.trim().toLowerCase();
+    if(cpf && cpf.length!==11){ msg('CPF precisa de 11 d&iacute;gitos.'); b.disabled=false; b.textContent='Salvar dados'; return; }
+    if(phone && phone.length<10){ msg('Celular incompleto.'); b.disabled=false; b.textContent='Salvar dados'; return; }
+    var corpo={nome:nome,phone:phone,cpf:cpf,pix_key:pix,email:email};
+    var r=await fetch(SB_URL+'/rest/v1/users?id=eq.'+u.id,{method:'PATCH',headers:H,body:JSON.stringify(corpo)});
+    if(!r.ok){ var e=await r.json().catch(function(){return{}}); msg('N&atilde;o foi poss&iacute;vel salvar: '+(e.message||r.status)); b.disabled=false; b.textContent='Salvar dados'; return; }
+    if(email && email!==(u.email||'').toLowerCase()){
+      var ra=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:H,body:JSON.stringify({email:email})});
+      if(!ra.ok) msg('Dados salvos. O login ainda usa o e-mail antigo at&eacute; a confirma&ccedil;&atilde;o.',true);
+      else msg('Dados salvos.',true);
+    } else msg('Dados salvos.',true);
+    b.disabled=false; b.textContent='Salvar dados';
+  });
+})();
+</script>
+
+</body>
+</html>
