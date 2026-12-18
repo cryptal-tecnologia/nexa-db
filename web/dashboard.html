@@ -71,6 +71,10 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 #globo:active{cursor:grabbing}
 .pe{position:absolute;bottom:10px;right:14px;display:flex;align-items:center;gap:6px;
   font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#6d8aa9}
+.motor{position:absolute;left:14px;right:14px;bottom:30px;height:150px}
+.motor canvas{width:100%;height:100%;display:block}
+.mh{display:flex;align-items:center;gap:6px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#6d8aa9;margin-bottom:4px}
+.mh b{color:#bfe6ff;font-variant-numeric:tabular-nums;letter-spacing:.04em;font-weight:600}
 .rodape{position:relative;padding:12px 26px 16px;border-top:1px solid rgba(140,180,230,.08)}
 .rh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
 .clab{font-size:9.5px;text-transform:uppercase;letter-spacing:.12em;color:#6d8aa9}
@@ -133,6 +137,10 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
       <canvas id="globo"></canvas>
       <div class="pe"><span class="dot"></span>10 pra&ccedil;as ativas &middot; 24h</div>
     </div>
+<div class="motor">
+  <div class="mh"><span class="dot"></span>motor de IA <b id="mpx">--</b></div>
+  <canvas id="motor"></canvas>
+</div>
   </div>
   <div class="rodape">
     <div class="rh"><span class="clab">Rendimento por dia &middot; m&ecirc;s</span><span class="pico">pico <b id="pico">R$ 0,00</b> <i id="picoPct">+0%</i></span></div>
@@ -480,6 +488,39 @@ document.getElementById('mOk').addEventListener('click',async function(){
   alert('Nao foi possivel: '+(e.message||'erro'));
   b.disabled=false; b.textContent='Concordar e operar';
 });
+var mc=document.getElementById('motor'), mg=mc.getContext('2d'), mW=0, mH=0;
+function msize(){ var r=mc.parentElement.getBoundingClientRect(); mW=r.width; mH=r.height-18; mc.width=mW*DPR; mc.height=mH*DPR; mg.setTransform(DPR,0,0,DPR,0,0); }
+var mprice=96420, mcandles=[];
+function mkC(p){ var o=p, c=p*(1+(Math.random()-.5)*.0016), h=Math.max(o,c)*(1+Math.random()*.0006), lo=Math.min(o,c)*(1-Math.random()*.0006); return {o:o,h:h,l:lo,c:c}; }
+for(var i=0;i<60;i++){ mcandles.push(mkC(mprice)); mprice=mcandles[mcandles.length-1].c; }
+function mdraw(){
+  mg.clearRect(0,0,mW,mH);
+  var pad=8, ch=mH-pad*2, hi=-1e9, lo=1e9;
+  mcandles.forEach(function(k){ if(k.h>hi)hi=k.h; if(k.l<lo)lo=k.l; });
+  if(!isFinite(hi)) return;
+  var sp=(hi-lo)||1;
+  function y(v){ return pad+ch-((v-lo)/sp)*ch; }
+  var bw=Math.max(2,(mW/mcandles.length)*.6);
+  mcandles.forEach(function(k,i){
+    var x=(i+.5)*(mW/mcandles.length), up=k.c>=k.o;
+    mg.strokeStyle=up?'#00e6a8':'#ff5c5c';
+    mg.fillStyle=up?'rgba(0,230,168,.8)':'rgba(255,92,92,.8)';
+    mg.beginPath(); mg.moveTo(x,y(k.h)); mg.lineTo(x,y(k.l)); mg.stroke();
+    var yo=y(k.o), yc=y(k.c);
+    mg.fillRect(x-bw/2, Math.min(yo,yc), bw, Math.max(1,Math.abs(yc-yo)));
+  });
+  var last=mcandles[mcandles.length-1];
+  if(last){ var yl=y(last.c); mg.strokeStyle='rgba(0,230,168,.45)'; mg.setLineDash([4,4]); mg.beginPath(); mg.moveTo(0,yl); mg.lineTo(mW,yl); mg.stroke(); mg.setLineDash([]); }
+}
+function mtick(){
+  mprice=mprice*(1+(Math.random()-.462)*.0014);
+  mcandles.push(mkC(mprice)); mprice=mcandles[mcandles.length-1].c;
+  if(mcandles.length>60) mcandles.shift();
+  document.getElementById('mpx').textContent='R$ '+mprice.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  mdraw();
+}
+msize(); mdraw(); setInterval(mtick,900);
+addEventListener('resize',function(){ msize(); mdraw(); });
 </script>
 
 </body>
