@@ -67,7 +67,7 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 .frow b.neg{color:#ef4444}
 @keyframes in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .dir{position:relative}
-#globo{width:100%;height:100%;display:block;cursor:grab}
+#globo{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #globo:active{cursor:grabbing}
 .pe{position:absolute;bottom:10px;right:14px;display:flex;align-items:center;gap:6px;
   font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#6d8aa9}
@@ -214,7 +214,7 @@ async function renovar(){
 }
 (async function(){
   if(!tok && !localStorage.getItem('cryptal_refresh')){ location.href='entrar.html'; return; }
-  if(!(await renovar())){ location.href='entrar.html'; return; }
+  if(!(await renovar())){ localStorage.removeItem('cryptal_token'); location.href='entrar.html'; return; }
   try{
     const ru=await fetch(SB_URL+'/auth/v1/user',{headers:H});
     if(!ru.ok) throw new Error('sem sessao');
@@ -474,7 +474,7 @@ document.getElementById('mOk').addEventListener('click',async function(){
   if(isNaN(v)||v<20000){ alert('Minimo R$ 200,00.'); b.disabled=false; b.textContent='Concordar e operar'; return; }
   if(v>livre){ alert('Acima do disponivel.'); b.disabled=false; b.textContent='Concordar e operar'; return; }
   var r=await fetch(SB_URL+'/rest/v1/rpc/operar_disponivel',{method:'POST',headers:H,body:JSON.stringify({p_valor:v})});
-  if(r.status===401){ alert('Sessao expirada, entre novamente.'); location.href='entrar.html'; return; }
+  if(r.status===401){ localStorage.removeItem('cryptal_token'); alert('Sessao expirada, entre novamente.'); location.href='entrar.html'; return; }
   if(r.ok){ location.reload(); return; }
   var e=await r.json().catch(function(){return {}});
   alert('Nao foi possivel: '+(e.message||'erro'));

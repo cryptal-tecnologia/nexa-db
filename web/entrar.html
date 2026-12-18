@@ -73,7 +73,7 @@ const SB_KEY='sb_publishable_EsR0pPwXcLsunrkGW-87bg_ZEEtd42X';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 const H={apikey:SB_KEY,'Content-Type':'application/json'};
 
-if(localStorage.getItem('cryptal_token'))location.href='dashboard.html';
+if(localStorage.getItem('cryptal_refresh'))location.href='dashboard.html';
 
 function mascCPF(el){let v=el.value.replace(/\D/g,'').slice(0,11);v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');el.value=v;}
 function cpfValido(value){const d=String(value).replace(/\D/g,'');if(d.length!==11||/^(\d)\1{10}$/.test(d))return false;let s=0;for(let i=0;i<9;i++)s+=Number(d[i])*(10-i);let a=(s*10)%11;if(a===10)a=0;if(a!==Number(d[9]))return false;s=0;for(let i=0;i<10;i++)s+=Number(d[i])*(11-i);let b=(s*10)%11;if(b===10)b=0;return b===Number(d[10]);}
