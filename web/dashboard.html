@@ -43,6 +43,10 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 .mcard{background:#0b111b;border:1px solid #1d3350;border-radius:16px;padding:22px;max-width:400px}
 .mcard h4{font-size:16px;margin-bottom:10px}
 .mcard p{font-size:13px;color:#a9bdd3;line-height:1.55}
+.mcampo{margin-top:12px;background:#070d16;border:1px solid #1d3350;border-radius:10px;padding:9px 11px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mcampo span{color:#6d8aa9;font-size:13px}
+.mcampo input{flex:1;min-width:0;background:none;border:none;outline:none;color:#eef4fd;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;font-family:inherit}
+.mcampo small{flex-basis:100%;font-size:9.5px;color:#6d8aa9}
 .mbtns{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
 .relogio{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:10px;letter-spacing:.09em;
   text-transform:uppercase;color:#6d8aa9}
@@ -156,7 +160,8 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 <div class="modal" id="modal">
   <div class="mcard">
     <h4>Confirmar opera&ccedil;&atilde;o</h4>
-    <p>O valor de <b id="mVal">R$ 0,00</b> entra em opera&ccedil;&atilde;o e fica travado rendendo 1% ao dia at&eacute; o fim do ciclo, em <b id="mData">--/--/----</b>. A libera&ccedil;&atilde;o s&oacute; ocorre nessa data.</p>
+<p>O valor entra em opera&ccedil;&atilde;o e fica travado rendendo 1% ao dia at&eacute; o fim do ciclo, em <b id="mData">--/--/----</b>. A libera&ccedil;&atilde;o s&oacute; ocorre nessa data.</p>
+<div class="mcampo"><span>R$</span><input id="mQtd" type="number" min="200" step="0.01" inputmode="decimal" value=""><small>dispon&iacute;vel: <b id="mLivre">R$ 0,00</b> &middot; m&iacute;nimo R$ 200,00</small></div>
     <div class="mbtns">
       <button class="b bg2" id="mCanc">Cancelar</button>
       <button class="b bp" id="mOk">Concordar e operar</button>
@@ -445,7 +450,7 @@ function dois(n){ return String(n).padStart(2,'0'); }
 function abrirModal(){
   if(livre<20000){ alert('Minimo R$ 200,00.'); return; }
   var f=new Date(Date.now()+30*86400000);
-  document.getElementById('mVal').textContent=fmt(livre);
+  document.getElementById('mQtd').value=(livre/100).toFixed(2); document.getElementById('mLivre').textContent=fmt(livre);
   document.getElementById('mData').textContent=dois(f.getDate())+'/'+dois(f.getMonth()+1)+'/'+f.getFullYear();
   document.getElementById('modal').style.display='flex';
 }
@@ -453,7 +458,10 @@ document.getElementById('btnOp').addEventListener('click',abrirModal);
 document.getElementById('mCanc').addEventListener('click',function(){ document.getElementById('modal').style.display='none'; });
 document.getElementById('mOk').addEventListener('click',async function(){
   var b=document.getElementById('mOk'); b.disabled=true; b.textContent='Enviando...';
-  var r=await fetch(SB_URL+'/rest/v1/rpc/operar_disponivel',{method:'POST',headers:H,body:'{}'});
+  var v=Math.round(parseFloat(document.getElementById('mQtd').value)*100);
+  if(isNaN(v)||v<20000){ alert('Minimo R$ 200,00.'); b.disabled=false; b.textContent='Concordar e operar'; return; }
+  if(v>livre){ alert('Acima do disponivel.'); b.disabled=false; b.textContent='Concordar e operar'; return; }
+  var r=await fetch(SB_URL+'/rest/v1/rpc/operar_disponivel',{method:'POST',headers:H,body:JSON.stringify({p_valor:v})});
   if(r.ok){ location.reload(); return; }
   var e=await r.json().catch(function(){return {}});
   alert('Nao foi possivel: '+(e.message||'erro'));
