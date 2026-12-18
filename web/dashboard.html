@@ -116,8 +116,8 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
       <div class="marca"><span class="dot"></span>CRYPTAL<span class="sep">|</span><span class="mut">motor de IA</span></div>
       <div class="lab">Saldo em opera&ccedil;&atilde;o</div>
       <div class="big" id="vTra">R$ 0,00</div>
-<div class="sub">Dispon&iacute;vel para saque <b id="vDis">R$ 0,00</b><button class="mais" id="btnOp">+ opera&ccedil;&atilde;o</button></div>
 <div class="libera" id="libera" style="display:none">libera&ccedil;&atilde;o em <b id="dataLib"></b></div>
+<div class="sub">Dispon&iacute;vel para saque <b id="vDis">R$ 0,00</b><button class="mais" id="btnOp">nova opera&ccedil;&atilde;o</button></div>
       <div class="relogio"><span class="dot"></span>sess&atilde;o ativa <b id="crono">00:00:00</b></div>
 <div class="pulso" id="pulso">
   <div class="pinfo"><span>pr&oacute;ximo fechamento</span><b id="seg">60s</b></div>
@@ -213,7 +213,7 @@ function empurrar(rotulo, valor, negativo){
       var hs=await rh.json();
       holdCents=Array.isArray(hs)?hs.reduce(function(s,x){return s+Number(x.amount||0)},0):0;
       var lib=Array.isArray(hs)&&hs.length?hs.map(function(x){return x.release_at}).sort()[0]:null;
-      if(lib){ var d0=new Date(lib); document.getElementById("dataLib").textContent=String(d0.getDate()).padStart(2,"0")+"/"+String(d0.getMonth()+1).padStart(2,"0")+"/"+d0.getFullYear(); document.getElementById("libera").style.display="block"; }
+      if(lib){ var p0=lib.slice(0,10).split("-"); document.getElementById("dataLib").textContent=p0[2]+"/"+p0[1]+"/"+p0[0]; document.getElementById("libera").style.display="block"; }
       livre=disp-holdCents;
       document.getElementById('vDis').textContent=fmt(disp-holdCents);
       opCents=trav+holdCents;
