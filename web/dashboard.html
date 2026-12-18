@@ -24,7 +24,7 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 .stars{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
 .halo{position:absolute;width:440px;height:440px;right:-30px;top:-30px;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,rgba(30,99,184,.45) 0%,rgba(20,80,160,.12) 45%,transparent 70%);filter:blur(16px)}
-.top{position:relative;display:grid;grid-template-columns:340px 1fr;min-height:380px}
+.top{position:relative;display:grid;grid-template-columns:340px 1fr;min-height:452px}
 .esq{padding:24px 16px 8px 26px}
 .marca{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.16em;color:#cfe0f5}
 .marca .sep{color:#2c4a6b;font-weight:400}
@@ -408,7 +408,7 @@ function frame(){
   t+=0.016;
   if(!drag) rot+=vel;
 
-  var cx=W/2+6, cy=Hh/2, R=Math.min(W,Hh)*0.42;
+  var cx=W/2+6, cy=Hh/2, R=Math.min(W*0.52,Hh*0.47);
   g.clearRect(0,0,W,Hh);
 
   var halo=g.createRadialGradient(cx,cy,R*0.7,cx,cy,R*1.36);
