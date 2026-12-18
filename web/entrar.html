@@ -97,6 +97,7 @@ async function cadastrar(){
     const accessToken=data.session?.access_token;
     if(accessToken){
       localStorage.setItem('cryptal_token',accessToken);
+localStorage.setItem('cryptal_refresh',data.session.refresh_token);
       mostra(' Conta criada! Entrando...','ok');
       setTimeout(()=>location.href='dashboard.html',600);
     }else{
@@ -115,6 +116,7 @@ async function entrar(){
     const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:H,body:JSON.stringify({email,password:senha})});
     const d=await r.json();
     if(!r.ok)throw new Error(d.error_description||d.msg||d.message||'E-mail ou senha invalidos');
+    localStorage.setItem('cryptal_refresh',d.refresh_token);
     localStorage.setItem('cryptal_token',d.access_token);
     mostra(' Logado! Entrando...','ok');
     setTimeout(()=>location.href='dashboard.html',400);
