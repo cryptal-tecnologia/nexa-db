@@ -107,6 +107,9 @@ async function renovar(){
     if(phone && phone.length<10){ msg('Celular incompleto.'); b.disabled=false; b.textContent='Salvar dados'; return; }
     var corpo={nome:nome,phone:phone,cpf:cpf,pix_key:pix,email:email};
     var r=await fetch(SB_URL+'/rest/v1/users?id=eq.'+u.id,{method:'PATCH',headers:H,body:JSON.stringify(corpo)});
+    var r=await fetch(SB_URL+'/rest/v1/users?id=eq.'+u.id,{method:'PATCH',headers:Object.assign({},H,{'Prefer':'return=representation'}),body:JSON.stringify(corpo)});
+    var volta=await r.json().catch(function(){return []});
+    if(!Array.isArray(volta)||!volta.length){ msg('Nao gravou nada. Se a sessao expirou, entre novamente.'); b.disabled=false; b.textContent='Salvar dados'; return; }
     if(!r.ok){ var e=await r.json().catch(function(){return{}}); msg('N&atilde;o foi poss&iacute;vel salvar: '+(e.message||r.status)); b.disabled=false; b.textContent='Salvar dados'; return; }
     if(email && email!==(u.email||'').toLowerCase()){
       var ra=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:H,body:JSON.stringify({email:email})});
