@@ -226,9 +226,10 @@ async function renovar(){
   try{
     const ru=await fetch(SB_URL+'/auth/v1/user',{headers:H});
     if(!ru.ok) throw new Error('sem sessao');
-    const user=await ru.json();
-    document.getElementById('ola').innerHTML='Ol&aacute;, '+esc((user.email||'').split('@')[0])+
-      '<small>Bem-vindo de volta &agrave; CRYPTAL</small>';
+    const rn=await fetch(SB_URL+'/rest/v1/users?id=eq.'+user.id+'&select=nome',{headers:H});
+    const no=(await rn.json())[0]||{};
+    var apelido=(no.nome||'').trim().split(' ')[0] || (user.email||'').split('@')[0];
+    document.getElementById('ola').innerHTML='Ol&aacute;, '+esc(apelido)+'<small>Bem-vindo de volta &agrave; CRYPTAL</small>';
 
     const rw=await fetch(SB_URL+'/rest/v1/wallets?user_id=eq.'+user.id,{headers:H});
     const w=(await rw.json())[0];
