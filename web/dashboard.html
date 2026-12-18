@@ -408,7 +408,7 @@ function frame(){
   t+=0.016;
   if(!drag) rot+=vel;
 
-  var cx=W/2+6, cy=Hh/2, R=Math.min(W*0.52,Hh*0.47);
+  var cx=W/2+6, cy=Hh*0.45, R=Math.min(W*0.52,Hh*0.47);
   g.clearRect(0,0,W,Hh);
 
   var halo=g.createRadialGradient(cx,cy,R*0.7,cx,cy,R*1.36);
