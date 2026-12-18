@@ -35,6 +35,15 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
   font-variant-numeric:tabular-nums;color:#f4f8ff;text-shadow:0 0 30px rgba(120,180,255,.22)}
 .sub{display:flex;align-items:baseline;gap:8px;margin-top:8px;font-size:11.5px;color:#6d8aa9}
 .sub b{color:#cfe0f5;font-variant-numeric:tabular-nums;font-weight:600}
+.mais{margin-left:auto;border:1px solid #23446b;background:rgba(60,140,220,.12);color:#bfe6ff;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:6px;cursor:pointer}
+.mais:hover{background:rgba(60,140,220,.24)}
+.libera{margin-top:6px;font-size:10px;letter-spacing:.06em;color:#6d8aa9}
+.libera b{color:#bfe6ff;font-variant-numeric:tabular-nums}
+.modal{position:fixed;inset:0;background:rgba(3,7,12,.74);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.mcard{background:#0b111b;border:1px solid #1d3350;border-radius:16px;padding:22px;max-width:400px}
+.mcard h4{font-size:16px;margin-bottom:10px}
+.mcard p{font-size:13px;color:#a9bdd3;line-height:1.55}
+.mbtns{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
 .relogio{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:10px;letter-spacing:.09em;
   text-transform:uppercase;color:#6d8aa9}
 .relogio b{font-variant-numeric:tabular-nums;color:#9fc4e8;letter-spacing:.06em}
@@ -107,7 +116,8 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
       <div class="marca"><span class="dot"></span>CRYPTAL<span class="sep">|</span><span class="mut">motor de IA</span></div>
       <div class="lab">Saldo em opera&ccedil;&atilde;o</div>
       <div class="big" id="vTra">R$ 0,00</div>
-      <div class="sub">Dispon&iacute;vel para saque <b id="vDis">R$ 0,00</b></div>
+<div class="sub">Dispon&iacute;vel para saque <b id="vDis">R$ 0,00</b><button class="mais" id="btnOp">+ opera&ccedil;&atilde;o</button></div>
+<div class="libera" id="libera" style="display:none">libera&ccedil;&atilde;o em <b id="dataLib"></b></div>
       <div class="relogio"><span class="dot"></span>sess&atilde;o ativa <b id="crono">00:00:00</b></div>
 <div class="pulso" id="pulso">
   <div class="pinfo"><span>pr&oacute;ximo fechamento</span><b id="seg">60s</b></div>
@@ -142,6 +152,16 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 <div class="box">
 <h3>&Uacute;ltimos lan&ccedil;amentos</h3>
 <div id="lista"><div class="vazio">Nenhum lan&ccedil;amento ainda.</div></div>
+</div>
+<div class="modal" id="modal">
+  <div class="mcard">
+    <h4>Confirmar opera&ccedil;&atilde;o</h4>
+    <p>O valor de <b id="mVal">R$ 0,00</b> entra em opera&ccedil;&atilde;o e fica travado rendendo 1% ao dia at&eacute; o fim do ciclo, em <b id="mData">--/--/----</b>. A libera&ccedil;&atilde;o s&oacute; ocorre nessa data.</p>
+    <div class="mbtns">
+      <button class="b bg2" id="mCanc">Cancelar</button>
+      <button class="b bp" id="mOk">Concordar e operar</button>
+    </div>
+  </div>
 </div>
 </main>
 
@@ -189,9 +209,12 @@ function empurrar(rotulo, valor, negativo){
     const w=(await rw.json())[0];
     if(w){
       var disp=Number(w.saldo_disponivel||0), trav=Number(w.saldo_travado||0);
-      var rh=await fetch(SB_URL+'/rest/v1/deposit_holds?user_id=eq.'+user.id+'&released=eq.false&select=amount',{headers:H});
+      var rh=await fetch(SB_URL+'/rest/v1/deposit_holds?user_id=eq.'+user.id+'&released=eq.false&select=amount,release_at',{headers:H});
       var hs=await rh.json();
       holdCents=Array.isArray(hs)?hs.reduce(function(s,x){return s+Number(x.amount||0)},0):0;
+      var lib=Array.isArray(hs)&&hs.length?hs.map(function(x){return x.release_at}).sort()[0]:null;
+      if(lib){ var d0=new Date(lib); document.getElementById("dataLib").textContent=String(d0.getDate()).padStart(2,"0")+"/"+String(d0.getMonth()+1).padStart(2,"0")+"/"+d0.getFullYear(); document.getElementById("libera").style.display="block"; }
+      livre=disp-holdCents;
       document.getElementById('vDis').textContent=fmt(disp-holdCents);
       opCents=trav+holdCents;
       baseOp=opCents;
@@ -417,6 +440,25 @@ function frame(){
   }
 }
 frame();
+var livre=0;
+function dois(n){ return String(n).padStart(2,'0'); }
+function abrirModal(){
+  if(livre<20000){ alert('Minimo R$ 200,00.'); return; }
+  var f=new Date(Date.now()+30*86400000);
+  document.getElementById('mVal').textContent=fmt(livre);
+  document.getElementById('mData').textContent=dois(f.getDate())+'/'+dois(f.getMonth()+1)+'/'+f.getFullYear();
+  document.getElementById('modal').style.display='flex';
+}
+document.getElementById('btnOp').addEventListener('click',abrirModal);
+document.getElementById('mCanc').addEventListener('click',function(){ document.getElementById('modal').style.display='none'; });
+document.getElementById('mOk').addEventListener('click',async function(){
+  var b=document.getElementById('mOk'); b.disabled=true; b.textContent='Enviando...';
+  var r=await fetch(SB_URL+'/rest/v1/rpc/operar_disponivel',{method:'POST',headers:H,body:'{}'});
+  if(r.ok){ location.reload(); return; }
+  var e=await r.json().catch(function(){return {}});
+  alert('Nao foi possivel: '+(e.message||'erro'));
+  b.disabled=false; b.textContent='Concordar e operar';
+});
 </script>
 
 </body>
