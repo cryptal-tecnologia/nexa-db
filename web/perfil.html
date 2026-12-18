@@ -63,7 +63,7 @@ const H={'apikey':SB_KEY,'Authorization':'Bearer '+tok,'Content-Type':'applicati
 
 function sair(){ localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html'; }
 function soDigitos(v){ return String(v||'').replace(/\D/g,''); }
-function msg(txt,ok){ var m=document.getElementById('msg'); m.textContent=txt; m.className='msg '+(ok?'ok':'err'); m.style.display='block'; }
+function msg(txt,ok){ var m=document.getElementById('msg'); m.innerHTML=txt; m.className='msg '+(ok?'ok':'err'); m.style.display='block'; }
 function fone(v){ var d=soDigitos(v).slice(0,11); if(d.length>10) return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7); if(d.length>6) return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6); if(d.length>2) return '('+d.slice(0,2)+') '+d.slice(2); return d; }
 function cpfM(v){ var d=soDigitos(v).slice(0,11); return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); }
 
@@ -105,16 +105,16 @@ async function renovar(){
     var email=document.getElementById('email').value.trim().toLowerCase();
     if(cpf && cpf.length!==11){ msg('CPF precisa de 11 d&iacute;gitos.'); b.disabled=false; b.textContent='Salvar dados'; return; }
     if(phone && phone.length<10){ msg('Celular incompleto.'); b.disabled=false; b.textContent='Salvar dados'; return; }
-    var corpo={nome:nome,phone:phone,cpf:cpf,pix_key:pix,email:email};
-    var r=await fetch(SB_URL+'/rest/v1/users?id=eq.'+u.id,{method:'PATCH',headers:H,body:JSON.stringify(corpo)});
+    var emailMudou = !!email && email!==(u.email||'').toLowerCase();
+    var corpo={nome:nome,phone:phone,cpf:cpf,pix_key:pix};
     var r=await fetch(SB_URL+'/rest/v1/users?id=eq.'+u.id,{method:'PATCH',headers:Object.assign({},H,{'Prefer':'return=representation'}),body:JSON.stringify(corpo)});
+    if(!r.ok){ var e=await r.json().catch(function(){return{}}); msg('N&atilde;o foi poss&iacute;vel salvar: '+(e.message||r.status)); b.disabled=false; b.textContent='Salvar dados'; return; }
     var volta=await r.json().catch(function(){return []});
     if(!Array.isArray(volta)||!volta.length){ msg('Nao gravou nada. Se a sessao expirou, entre novamente.'); b.disabled=false; b.textContent='Salvar dados'; return; }
-    if(!r.ok){ var e=await r.json().catch(function(){return{}}); msg('N&atilde;o foi poss&iacute;vel salvar: '+(e.message||r.status)); b.disabled=false; b.textContent='Salvar dados'; return; }
-    if(email && email!==(u.email||'').toLowerCase()){
+    if(emailMudou){
       var ra=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:H,body:JSON.stringify({email:email})});
-      if(!ra.ok) msg('Dados salvos. O login ainda usa o e-mail antigo at&eacute; a confirma&ccedil;&atilde;o.',true);
-      else msg('Dados salvos.',true);
+      if(ra.ok){ await fetch(SB_URL+'/rest/v1/users?id=eq.'+u.id,{method:'PATCH',headers:H,body:JSON.stringify({email:email})}); msg('Dados salvos. Confirme o novo e-mail para us&aacute;-lo no login.',true); }
+      else msg('Dados salvos, mas o e-mail de login n&atilde;o mudou.',false);
     } else msg('Dados salvos.',true);
     b.disabled=false; b.textContent='Salvar dados';
   });
