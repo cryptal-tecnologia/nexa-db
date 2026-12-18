@@ -360,7 +360,7 @@ estrelar(); addEventListener('resize',estrelar);
 var host=document.querySelector('.dir'), cv=document.getElementById('globo'), g=cv.getContext('2d');
 var W=0,Hh=0,DPR=Math.min(devicePixelRatio,2);
 function medir(){
-  W=host.clientWidth; Hh=host.clientHeight; document.title=W+"x"+Hh;
+  W=host.clientWidth; Hh=host.clientHeight;
   cv.width=W*DPR; cv.height=Hh*DPR; g.setTransform(DPR,0,0,DPR,0,0);
 }
 medir(); addEventListener('resize',medir);
