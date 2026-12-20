@@ -20,3 +20,7 @@
 ## Projeto
 - Supabase hmxytbtreyhqlwcugfsg e producao. Teste de escrita vai em begin/rollback.
 - A RPC operar_disponivel usa a marca de sessao cryptal.operando para liberar a transicao de status do deposito. Nao remover.
+
+## Windows
+- Editar arquivo com here-string e Set-Content, nunca com apply_patch: no Windows ele falha por encoding e linha final.
+- Em PowerShell, [IO.File] usa o CWD do processo e nao o location; resolver caminho com Resolve-Path.
