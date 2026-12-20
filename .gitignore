@@ -12,3 +12,7 @@ scripts/inspect/
 # Local Netlify folder
 .netlify
 .agents/
+
+# Supabase CLI (junction local para migrations/)
+supabase/.temp/
+supabase/migrations/
