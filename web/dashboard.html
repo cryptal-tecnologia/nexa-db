@@ -194,6 +194,7 @@ function fmt(c){ return 'R$ '+(Number(c)/100).toLocaleString('pt-BR',{minimumFra
 function centDe(v){ var d=String(v||'').replace(/\D/g,''); if(!d) return NaN; return parseInt(d,10); }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 function sair(){ localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html'; }
+function encerrarSessao(){ localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html'; }
 function horaLocal(off){ var d=new Date(Date.now()+off*3600e3);
   return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'); }
 function rnd(seed){ var x=seed>>>0; return function(){ x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0; return x/4294967296; }; }
@@ -213,6 +214,7 @@ function empurrar(rotulo, valor, negativo){
   while(f.children.length>6) f.lastChild.remove();
 }
 
+async function pegar(url){ var r=await fetch(url,{headers:H}); if(r.status===401) throw Object.assign(new Error('sessao expirada'),{status:401}); return r; }
 async function renovar(){
   var r=localStorage.getItem('cryptal_refresh');
   if(!r) return false;
@@ -225,22 +227,22 @@ async function renovar(){
   return true;
 }
 (async function(){
-  if(!tok && !localStorage.getItem('cryptal_refresh')){ location.href='entrar.html'; return; }
-  if(!(await renovar())){ localStorage.removeItem('cryptal_token'); location.href='entrar.html'; return; }
+  if(!tok && !localStorage.getItem('cryptal_refresh')){ encerrarSessao(); return; }
+  if(!(await renovar())){ encerrarSessao(); return; }
   try{
-    const ru=await fetch(SB_URL+'/auth/v1/user',{headers:H});
+    const ru=await pegar(SB_URL+'/auth/v1/user');
     if(!ru.ok) throw new Error('sem sessao');
     const user=await ru.json();
-    const rn=await fetch(SB_URL+'/rest/v1/users?id=eq.'+user.id+'&select=nome',{headers:H});
+    const rn=await pegar(SB_URL+'/rest/v1/users?id=eq.'+user.id+'&select=nome');
     const no=(await rn.json())[0]||{};
     var apelido=(no.nome||'').trim().split(' ')[0] || (user.email||'').split('@')[0];
     document.getElementById('ola').innerHTML='Ol&aacute;, '+esc(apelido)+'<small>Bem-vindo de volta &agrave; CRYPTAL</small>';
 
-    const rw=await fetch(SB_URL+'/rest/v1/wallets?user_id=eq.'+user.id,{headers:H});
+    const rw=await pegar(SB_URL+'/rest/v1/wallets?user_id=eq.'+user.id);
     const w=(await rw.json())[0];
     if(w){
       var disp=Number(w.saldo_disponivel||0), trav=Number(w.saldo_travado||0);
-      var rh=await fetch(SB_URL+'/rest/v1/deposit_holds?user_id=eq.'+user.id+'&released=eq.false&select=amount,release_at',{headers:H});
+      var rh=await pegar(SB_URL+'/rest/v1/deposit_holds?user_id=eq.'+user.id+'&released=eq.false&select=amount,release_at');
       var hs=await rh.json();
       holdCents=Array.isArray(hs)?hs.reduce(function(s,x){return s+Number(x.amount||0)},0):0;
       var lib=Array.isArray(hs)&&hs.length?hs.map(function(x){return x.release_at}).sort()[0]:null;
@@ -254,14 +256,14 @@ async function renovar(){
       iniciarLive(); grafico(user.id);
     }
 
-    const rb=await fetch(SB_URL+'/rest/v1/bonuses?user_id=eq.'+user.id+'&unlocked=eq.false&select=amount,locked_until&order=locked_until.asc&limit=1',{headers:H});
+    const rb=await pegar(SB_URL+'/rest/v1/bonuses?user_id=eq.'+user.id+'&unlocked=eq.false&select=amount,locked_until&order=locked_until.asc&limit=1');
     const bs=await rb.json();
     if(Array.isArray(bs)&&bs[0]&&new Date(bs[0].locked_until)>new Date()){
       document.getElementById('boxBonus').style.display='block';
       contar(bs[0].locked_until);
     }
 
-    const rt=await fetch(SB_URL+'/rest/v1/transactions?user_id=eq.'+user.id+'&order=created_at.desc&limit=8',{headers:H});
+    const rt=await pegar(SB_URL+'/rest/v1/transactions?user_id=eq.'+user.id+'&order=created_at.desc&limit=8');
     const ts=await rt.json();
     if(Array.isArray(ts)&&ts.length){
       document.getElementById('lista').innerHTML=ts.map(t=>{
@@ -278,6 +280,7 @@ async function renovar(){
       });
     }
   }catch(e){
+    if(e && e.status===401){ alert('Sessao expirada, entre novamente.'); encerrarSessao(); return; }
     const w=document.getElementById('warn');
     w.textContent='Nao consegui ler seus dados ('+e.message+'). Verifique o RLS das tabelas.';
     w.style.display='block';
@@ -488,7 +491,7 @@ document.getElementById('mOk').addEventListener('click',async function(){
   if(isNaN(v)||v<20000){ alert('Minimo R$ 200,00.'); b.disabled=false; b.textContent='Concordar e operar'; return; }
   if(v>livre){ alert('Acima do disponivel.'); b.disabled=false; b.textContent='Concordar e operar'; return; }
   var r=await fetch(SB_URL+'/rest/v1/rpc/operar_disponivel',{method:'POST',headers:H,body:JSON.stringify({p_valor:v})});
-  if(r.status===401){ localStorage.removeItem('cryptal_token'); alert('Sessao expirada, entre novamente.'); location.href='entrar.html'; return; }
+  if(r.status===401){ alert('Sessao expirada, entre novamente.'); encerrarSessao(); return; }
   if(r.ok){ location.reload(); return; }
   var e=await r.json().catch(function(){return {}});
   alert('Nao foi possivel: '+(e.message||'erro'));
