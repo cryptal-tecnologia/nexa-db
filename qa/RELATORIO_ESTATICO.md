@@ -560,7 +560,7 @@ Alterações aplicadas no projeto de produção hmxytbtreyhqlwcugfsg, migrations
 | F-05 | **Fechado** | — | supabase/functions/email-codigo/index.ts usa crypto.getRandomValues:37, bloqueia em 5 tentativas:91, checa upd/pr/cons .ok:99,102,104 e restringe CORS a github.io/localhost:8-24. |
 | F-06 | Pendente | — | Depende do Asaas; pix-cobranca e webhook seguem fora do repositório. |
 | F-07 | **Fechado** | — | scripts/seed_chamariz.sql:1-5 e scripts/fix_rendimento.sql:1-5 abrem com cabeçalho de script manual, fora do db push. |
-| F-08 | **Fechado com residual** | 044, 045 | Escrita revogada de anon/authenticated em deposit_holds, email_codigos, wallet_debt e schema_migrations; select de holds devolvido só ao authenticated. Residual: anon ainda tem select em deposit_holds, inerte por RLS (policy holds_self_select só para authenticated). |
+| F-08 | **Fechado** | 044, 045, 052 | Escrita revogada de anon/authenticated em deposit_holds, email_codigos, wallet_debt e schema_migrations; select de holds devolvido só ao authenticated. 052 revoga o select residual de anon em deposit_holds; has_table_privilege confirma anon=false e authenticated=true, com test-rls, test-028-hold e test-cli em EXIT=0. |
 | F-09 | **Fechado** | — | 001 a 049 presentes na coluna Remote; run.js:7 exige o padrão NNN_nome.sql e rejeita rollback, teste e SQL avulso. |
 | F-10 | **Fechado** | — | web/perfil.html:73 troca innerHTML por textContent nas mensagens de resposta. |
 | F-11 | **Fechado** | 046 | cpf_valido com módulo 11 e trigger users_valida_cpf before insert or update of cpf valida o CPF no banco, não só no navegador. |
