@@ -1,4 +1,4 @@
-﻿do $$
+do $$
 declare r record; col record;
 begin
   -- 1. tabelas transacionais: cliente cria, nao transita
@@ -17,7 +17,7 @@ begin
   -- 2. users: edicao propria so em colunas de perfil
   for r in
     select * from (values
-      ('email',true),('pix_key',true),('cpf',true),
+      ('email',false),('pix_key',true),('cpf',true),
       ('id',false),('ref_code',false),('referred_by',false),('created_at',false),('asaas_customer_id',false)
     ) as v(col,esperado)
   loop

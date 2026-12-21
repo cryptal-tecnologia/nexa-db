@@ -40,7 +40,7 @@ await ok('backend muda user_id', ()=>c.query("update deposits set user_id=$2 whe
 
 await cli();
 await ok('cliente le dep de outro', ()=>c.query("select count(*) n from deposits where user_id=$1",[outro]));
-const v=(await c.query("select count(*) n from wallet_debt")).rows[0];
+const v=await c.query("select count(*) n from wallet_debt").then(r=>r.rows[0]).catch(e=>({code:e.code}));
 console.log('cliente ve wallet_debt linhas:', JSON.stringify(v));
 await c.query('rollback'); await c.end();
 })()

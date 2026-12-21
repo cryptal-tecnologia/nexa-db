@@ -25,8 +25,8 @@ const exige=async(nome,q,p,esperado)=>{
 };
 await exige('insert do cliente com colunas permitidas',"insert into deposits (user_id,amount,method) values ($1,50000,'pix')",[u],'ok');
 // status tem grant de coluna (001), mas o trigger so aceita transicao pelo backend (016/F-03)
-await exige('update deposits de status barrado pelo trigger',"update deposits set status='confirmed' where id=$1",[d.id],TRANSICAO_INDEVIDA);
-await exige('update withdrawals de status barrado pelo trigger',"update withdrawals set status='paid' where user_id=$1",[u],TRANSICAO_INDEVIDA);
+await exige('update deposits de status barrado pelo ACL',"update deposits set status='confirmed' where id=$1",[d.id],SEM_PRIVILEGIO);
+await exige('update withdrawals de status barrado pelo ACL',"update withdrawals set status='paid' where user_id=$1",[u],SEM_PRIVILEGIO);
 await exige('update withdrawals fora de status negado (sem grant de coluna)',"update withdrawals set destination='z@y' where user_id=$1",[u],SEM_PRIVILEGIO);
 await exige('delete deposits negado (sem grant de tabela)',"delete from deposits where id=$1",[d.id],SEM_PRIVILEGIO);
 const alheio=await exige('insert com user_id de terceiro',"insert into deposits (user_id,amount,method) values ('00000000-0000-0000-0000-000000000000',50000,'pix') returning user_id",[],'ok');
