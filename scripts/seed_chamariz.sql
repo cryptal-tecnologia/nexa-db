@@ -1,3 +1,9 @@
+-- ============================================================
+-- ATENCAO: script de execucao MANUAL. Nao e migration.
+-- Escreve direto em producao (projeto Supabase hmxytbtreyhqlwcugfsg).
+-- Nao entra em supabase db push; rodar na mao, com begin/rollback se quiser testar.
+-- ============================================================
+
 do $$
 declare
   u record;
