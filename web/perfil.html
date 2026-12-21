@@ -70,7 +70,7 @@ const H={'apikey':SB_KEY,'Authorization':'Bearer '+tok,'Content-Type':'applicati
 
 function sair(){ localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html'; }
 function soDigitos(v){ return String(v||'').replace(/\D/g,''); }
-function msg(txt,ok){ var m=document.getElementById('msg'); m.innerHTML=txt; m.className='msg '+(ok?'ok':'err'); m.style.display='block'; }
+function msg(txt,ok){ var m=document.getElementById('msg'); m.textContent=txt; m.className='msg '+(ok?'ok':'err'); m.style.display='block'; }
 function fone(v){ var d=soDigitos(v).slice(0,11); if(d.length>10) return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7); if(d.length>6) return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6); if(d.length>2) return '('+d.slice(0,2)+') '+d.slice(2); return d; }
 function cpfM(v){ var d=soDigitos(v).slice(0,11); return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); }
 
@@ -110,13 +110,13 @@ async function renovar(){
     var cpf=soDigitos(document.getElementById('cpf').value);
     var pix=document.getElementById('pix').value.trim();
     var email=document.getElementById('email').value.trim().toLowerCase();
-    if(cpf && cpf.length!==11){ msg('CPF precisa de 11 d&iacute;gitos.'); b.disabled=false; b.textContent='Salvar dados'; return; }
+    if(cpf && cpf.length!==11){ msg('CPF precisa de 11 dígitos.'); b.disabled=false; b.textContent='Salvar dados'; return; }
     if(phone && phone.length<10){ msg('Celular incompleto.'); b.disabled=false; b.textContent='Salvar dados'; return; }
     var corpo={nome:nome,phone:phone,cpf:cpf,pix_key:pix};
     var r=await fetch(SB_URL+'/rest/v1/users?id=eq.'+u.id,{method:'PATCH',headers:Object.assign({},H,{'Prefer':'return=representation'}),body:JSON.stringify(corpo)});
-    if(!r.ok){ var e=await r.json().catch(function(){return{}}); msg('N&atilde;o foi poss&iacute;vel salvar: '+(e.message||r.status)); b.disabled=false; b.textContent='Salvar dados'; return; }
+    if(!r.ok){ var e=await r.json().catch(function(){return{}}); msg('Não foi possível salvar: '+(e.message||r.status)); b.disabled=false; b.textContent='Salvar dados'; return; }
     var volta=await r.json().catch(function(){return []});
-    if(!Array.isArray(volta)||!volta.length){ msg('Nao gravou nada. Se a sessao expirou, entre novamente.'); b.disabled=false; b.textContent='Salvar dados'; return; }
+    if(!Array.isArray(volta)||!volta.length){ msg('Não gravou nada. Se a sessão expirou, entre novamente.'); b.disabled=false; b.textContent='Salvar dados'; return; }
     msg('Dados salvos.',true);
     b.disabled=false; b.textContent='Salvar dados';
   });
@@ -127,19 +127,19 @@ async function renovar(){
     var b=this; b.disabled=true; b.textContent='Enviando...';
     var r=await fetch(SB_URL+'/functions/v1/email-codigo',{method:'POST',headers:H,body:JSON.stringify({novo_email:novo})});
     var d=await r.json().catch(function(){return{}});
-    if(r.ok) msg('Codigo enviado para '+novo+'. Confira a caixa de entrada.',true);
-    else msg('Nao foi possivel enviar: '+(d.erro||r.status));
+    if(r.ok) msg('Código enviado para '+novo+'. Confira a caixa de entrada.',true);
+    else msg('Não foi possível enviar: '+(d.erro||r.status));
     b.disabled=false; b.textContent='Enviar codigo';
   });
   document.getElementById('btnConf').addEventListener('click',async function(){
     var novo=document.getElementById('email').value.trim().toLowerCase();
     var cod=document.getElementById('cod').value.trim();
-    if(!cod){ msg('Digite o codigo recebido.'); return; }
+    if(!cod){ msg('Digite o código recebido.'); return; }
     var b=this; b.disabled=true; b.textContent='Confirmando...';
     var r=await fetch(SB_URL+'/functions/v1/email-codigo',{method:'POST',headers:H,body:JSON.stringify({novo_email:novo,codigo:cod})});
     var d=await r.json().catch(function(){return{}});
-    if(r.ok){ emailAtual=novo; u.email=novo; document.getElementById('cod').value=''; msg('E-mail atualizado. Use o novo no proximo login.',true); }
-    else msg('Nao foi possivel: '+(d.erro||r.status));
+    if(r.ok){ emailAtual=novo; u.email=novo; document.getElementById('cod').value=''; msg('E-mail atualizado. Use o novo no próximo login.',true); }
+    else msg('Não foi possível: '+(d.erro||r.status));
     b.disabled=false; b.textContent='Confirmar';
   });
 })();

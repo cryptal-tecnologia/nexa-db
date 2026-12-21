@@ -191,6 +191,7 @@ const PRACAS=[['Nova York',40.7,-74,-5],['Londres',51.5,-0.12,0],['Frankfurt',50
 ['Cingapura',1.35,103.8,8],['Hong Kong',22.3,114.2,8],['Toquio',35.7,139.7,9],['Sydney',-33.9,151.2,11]];
 
 function fmt(c){ return 'R$ '+(Number(c)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function centDe(v){ var d=String(v||'').replace(/\D/g,''); if(!d) return NaN; return parseInt(d,10); }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 function sair(){ localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html'; }
 function horaLocal(off){ var d=new Date(Date.now()+off*3600e3);
@@ -483,7 +484,7 @@ document.getElementById('btnOp').addEventListener('click',abrirModal);
 document.getElementById('mCanc').addEventListener('click',function(){ document.getElementById('modal').style.display='none'; });
 document.getElementById('mOk').addEventListener('click',async function(){
   var b=document.getElementById('mOk'); b.disabled=true; b.textContent='Enviando...';
-  var v=Math.round(parseFloat(document.getElementById('mQtd').value)*100);
+  var v=centDe(document.getElementById('mQtd').value);
   if(isNaN(v)||v<20000){ alert('Minimo R$ 200,00.'); b.disabled=false; b.textContent='Concordar e operar'; return; }
   if(v>livre){ alert('Acima do disponivel.'); b.disabled=false; b.textContent='Concordar e operar'; return; }
   var r=await fetch(SB_URL+'/rest/v1/rpc/operar_disponivel',{method:'POST',headers:H,body:JSON.stringify({p_valor:v})});

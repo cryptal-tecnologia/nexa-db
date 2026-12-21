@@ -80,7 +80,8 @@ if(!token){location.replace('entrar.html')}
 const H={apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'};
 
 const fmtBR=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2});
-const soNum=v=>Number(String(v).replace(/\./g,'').replace(',','.'))||0;
+const centDe=v=>{const d=String(v||'').replace(/\D/g,''); if(!d)return NaN; return parseInt(d,10);};
+const reaisDe=c=>c/100;
 const el=id=>document.getElementById(id);
 let metodo='pix', wid=null, timer=null, disp=0, hold=0;
 
@@ -122,10 +123,10 @@ el('metodo').addEventListener('click',e=>{
 
 el('enviar').addEventListener('click',async()=>{
   el('erro').classList.add('oculto');
-  const reais=soNum(el('valor').value);
-  const cent=Math.round(reais*100);
+  const cent=centDe(el('valor').value);
+  const reais=reaisDe(cent);
   const dest=el('dest').value.trim();
-  if(cent<5000)return falha('Valor minimo e R$ 50,00.');
+  if(!(cent>=5000))return falha('Valor minimo e R$ 50,00.');
   if(cent>disp-hold)return falha('Saldo insuficiente. O valor em operacao fica retido pelo ciclo da faixa.');
   if(dest.length<3)return falha('Indique a chave de destino.');
   if(!confirm('Confirmar saque de R$ '+fmtBR(reais)+' via '+metodo.toUpperCase()+' para '+dest+'?'))return;

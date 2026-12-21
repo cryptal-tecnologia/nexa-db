@@ -72,7 +72,8 @@ const token=localStorage.getItem('cryptal_token');
 if(!token){location.replace('entrar.html')}
 
 const fmtBR=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2});
-const soNum=v=>Number(String(v).replace(/\./g,'').replace(',','.'))||0;
+const centDe=v=>{const d=String(v||'').replace(/\D/g,''); if(!d)return NaN; return parseInt(d,10);};
+const reaisDe=c=>c/100;
 const el=id=>document.getElementById(id);
 let depositId=null, timer=null;
 
@@ -92,8 +93,9 @@ function falha(msg){const e=el('erro');e.textContent=msg;e.classList.remove('ocu
 
 el('gerar').addEventListener('click',async()=>{
   el('erro').classList.add('oculto');
-  const reais=soNum(el('valor').value);
-  if(reais<200)return falha('Valor minimo e R$ 200,00.');
+  const cent=centDe(el('valor').value);
+  const reais=reaisDe(cent);
+  if(!(cent>=20000))return falha('Valor minimo e R$ 200,00.');
   if(el('cpf').value.replace(/\D/g,'').length!==11)return falha('Informe o CPF do pagador.');
 
   el('gerar').disabled=true; el('gerar').textContent='Registrando';
@@ -106,7 +108,7 @@ el('gerar').addEventListener('click',async()=>{
         'Content-Type':'application/json',
         Prefer:'return=representation'
       },
-      body:JSON.stringify({amount:Math.round(reais*100),method:'pix'})
+      body:JSON.stringify({amount:cent,method:'pix'})
     });
     const j=await r.json();
     if(!r.ok)throw new Error(j.message||j.error||'Falha ao registrar deposito');
