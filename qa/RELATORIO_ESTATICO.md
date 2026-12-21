@@ -549,14 +549,23 @@ Por isso, a árvore não está literalmente limpa: contém o scripts/t.sql preex
 
 ## Resolução aplicada — 20/12/2026
 
-Alterações aplicadas no projeto de produção hmxytbtreyhqlwcugfsg, migrations 037 a 043.
+Alterações aplicadas no projeto de produção hmxytbtreyhqlwcugfsg, migrations 037 a 049, conferidas em supabase_migrations.schema_migrations.
 
 | Item | Estado | Migração | Evidência |
 |---|---|---|---|
-| F-03 | **Fechado** | 037 | deposits_transicao passa a aceitar a marca de sessão cryptal.operando e operar_disponivel liga a marca antes do update. Validado com sessão autenticada (retorno 20000, depósito confirmado, saldo creditado) e com sessão sem marca (erro 23514). |
-| F-13 | Parcial | 038, 041 | Taxa passa a vir da faixa do aporte (80/90/100/110 bps) e o ciclo é o da faixa (30/45/60/90 dias). Arredondamento por parcela horária e texto público continuam pendentes. |
-| F-09 | Pendente | — | Histórico reparado: 001–036 marcadas como aplicadas. O runner segue aceitando nomes fora do padrão. |
-| F-02, F-07 | Pendente | — | Sem alteração. |
+| F-01 | **Fechado** | — | web/index.html:202,210,217,218,230 marcam os números como referência e o painel traz a legenda de que é ilustrativo até a integração da corretora; acentuação corrigida em 874eec5. |
+| F-02 | **Fechado** | 049 | seed_log criado e as 40 transações de seed (8 deposit, 32 accrual) apontam para ele em ref_table/ref_id; restam 0 transações de deposit/accrual com origem nula. |
+| F-03 | **Fechado** | 037 | deposits_transicao aceita a marca de sessão cryptal.operando e operar_disponivel liga a marca antes do update. Validado com sessão autenticada (retorno 20000, depósito confirmado, saldo creditado) e sem marca (erro 23514). |
+| F-04 | **Fechado** | 048 | revoke update (email) on public.users from authenticated; has_column_privilege confirma email_upd=false para authenticated e true só em service_role. A troca passa pela function email-codigo, que usa service_role. |
+| F-05 | **Fechado** | — | supabase/functions/email-codigo/index.ts usa crypto.getRandomValues:37, bloqueia em 5 tentativas:91, checa upd/pr/cons .ok:99,102,104 e restringe CORS a github.io/localhost:8-24. |
+| F-06 | Pendente | — | Depende do Asaas; pix-cobranca e webhook seguem fora do repositório. |
+| F-07 | **Fechado** | — | scripts/seed_chamariz.sql:1-5 e scripts/fix_rendimento.sql:1-5 abrem com cabeçalho de script manual, fora do db push. |
+| F-08 | **Fechado com residual** | 044, 045 | Escrita revogada de anon/authenticated em deposit_holds, email_codigos, wallet_debt e schema_migrations; select de holds devolvido só ao authenticated. Residual: anon ainda tem select em deposit_holds, inerte por RLS (policy holds_self_select só para authenticated). |
+| F-09 | **Fechado** | — | 001 a 049 presentes na coluna Remote; run.js:7 exige o padrão NNN_nome.sql e rejeita rollback, teste e SQL avulso. |
+| F-10 | **Fechado** | — | web/perfil.html:73 troca innerHTML por textContent nas mensagens de resposta. |
+| F-11 | **Fechado** | 046 | cpf_valido com módulo 11 e trigger users_valida_cpf before insert or update of cpf valida o CPF no banco, não só no navegador. |
+| F-12 | **Fechado** | — | centDe converte reais em centavos por dígitos inteiros em web/dashboard.html:194, web/deposito.html:75 e web/saque.html:83, sem parseFloat. |
+| F-13 | **Fechado** | 041, 047 | Taxa e ciclo passam a vir da faixa do aporte (80/90/100/110 bps; 30/45/60/90 dias) e o resto do arredondamento fica em accrual_carry e entra na parcela seguinte. Texto público alinhado em web/index.html:245 e web/termos.html:39. |
 
 Correções não previstas neste relatório, aplicadas no mesmo intervalo: parâmetros do documento-base (faixas de taxa, reserva 35%, indicação 10/3/2, teto de aporte por faixa), comissão travada em saldo_comissao com liberação em 30 dias e teto mensal, exigência de operação ativa nos níveis 2 e 3, estorno em 7 dias com dívida por origem, cobertura de caixa e fila de saque com promessa.
 
