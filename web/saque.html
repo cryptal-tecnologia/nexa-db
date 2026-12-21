@@ -67,7 +67,7 @@
   <div id="pag" class="oculto">
     <div class="box">
       <div id="status" class="st">Pedido registrado</div>
-      <div class="hint" id="sub">Prazo tipico: ate 24h uteis.</div>
+      <div class="hint" id="sub">Prazo conforme o valor: imediato ate o limite da faixa, 24h ate R$ 5.000, 72h acima.</div>
     </div>
   </div>
 </main>
@@ -126,7 +126,7 @@ el('enviar').addEventListener('click',async()=>{
   const cent=Math.round(reais*100);
   const dest=el('dest').value.trim();
   if(cent<5000)return falha('Valor minimo e R$ 50,00.');
-  if(cent>disp-hold)return falha('Saldo insuficiente. O valor em operacao fica retido por 30 dias.');
+  if(cent>disp-hold)return falha('Saldo insuficiente. O valor em operacao fica retido pelo ciclo da faixa.');
   if(dest.length<3)return falha('Indique a chave de destino.');
   if(!confirm('Confirmar saque de R$ '+fmtBR(reais)+' via '+metodo.toUpperCase()+' para '+dest+'?'))return;
 
