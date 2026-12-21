@@ -34,6 +34,9 @@ input::placeholder{color:#5b6a7e}
 .err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);color:#fca5a5}
 .ok{background:rgba(0,230,168,.1);border:1px solid rgba(0,230,168,.35);color:var(--a)}
 footer{border-top:1px solid var(--l);padding:22px 0;text-align:center;color:var(--d);font-size:12.5px}
+@media (max-width:800px){
+.tabs{flex-direction:column}
+}
 </style>
 </head>
 <body>
@@ -49,18 +52,18 @@ footer{border-top:1px solid var(--l);padding:22px 0;text-align:center;color:var(
   <form id="fCad" onsubmit="return false">
     <h1>Criar sua conta</h1>
     <p class="sub">Deposito minimo de R$ 200. Bonus de 5% no primeiro deposito.</p>
-    <div class="f"><label>Nome completo</label><input id="c_nome" placeholder="Como no documento"></div>
-    <div class="f"><label>CPF</label><input id="c_cpf" placeholder="000.000.000-00" maxlength="14" oninput="mascCPF(this)"></div>
-    <div class="f"><label>E-mail</label><input id="c_email" type="email" placeholder="voce@email.com"></div>
-    <div class="f"><label>Senha</label><input id="c_senha" type="password" placeholder="Minimo 6 caracteres"></div>
-    <label class="chk"><input type="checkbox" id="c_ok"> Declaro que os dados sao verdadeiros.</label>
+    <div class="f"><label for="c_nome">Nome completo</label><input id="c_nome" placeholder="Como no documento"></div>
+    <div class="f"><label for="c_cpf">CPF</label><input id="c_cpf" placeholder="000.000.000-00" maxlength="14" oninput="mascCPF(this)"></div>
+    <div class="f"><label for="c_email">E-mail</label><input id="c_email" type="email" placeholder="voce@email.com"></div>
+    <div class="f"><label for="c_senha">Senha</label><input id="c_senha" type="password" placeholder="Minimo 6 caracteres"></div>
+    <label class="chk" for="c_ok"><input type="checkbox" id="c_ok"> Declaro que os dados sao verdadeiros.</label>
     <button class="b" id="bCad" onclick="cadastrar()">Criar conta</button>
   </form>
   <form id="fEnt" onsubmit="return false" style="display:none">
     <h1>Bem-vindo de volta</h1>
     <p class="sub">Acesse sua carteira e acompanhe seus rendimentos.</p>
-    <div class="f"><label>E-mail</label><input id="e_email" type="email" placeholder="voce@email.com"></div>
-    <div class="f"><label>Senha</label><input id="e_senha" type="password" placeholder="Sua senha"></div>
+    <div class="f"><label for="e_email">E-mail</label><input id="e_email" type="email" placeholder="voce@email.com"></div>
+    <div class="f"><label for="e_senha">Senha</label><input id="e_senha" type="password" placeholder="Sua senha"></div>
     <button class="b" id="bEnt" onclick="entrar()">Entrar</button>
   </form>
 </div>

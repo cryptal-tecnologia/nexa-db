@@ -13,7 +13,7 @@
   header a{color:var(--mut);text-decoration:none;font-size:20px}
   header h1{font-size:16px;margin:0;font-weight:600}
   main{padding:16px;max-width:520px;margin:0 auto 60px}
-  .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:22px 0 8px}
+  .lbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:22px 0 8px}
   .saldo{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:8px}
   .saldo small{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
   .saldo b{font-size:24px}
@@ -34,6 +34,9 @@
   .met{display:flex;gap:8px;margin-top:8px}
   .met button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--txt);padding:12px;border-radius:10px;cursor:pointer}
   .met button.on{border-color:var(--ac);background:#12213d}
+  @media (max-width:800px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+  }
 </style>
 </head>
 <body>
@@ -41,7 +44,7 @@
 <main>
   <div class="saldo"><small>Disponivel</small><b id="disp"></b></div>
 
-  <div class="lbl">Valor</div>
+  <label class="lbl" for="valor">Valor</label>
   <div class="grid" id="presets">
     <button data-v="50">R$ 50</button>
     <button data-v="100">R$ 100</button>
@@ -57,7 +60,7 @@
     <button data-m="usdc">USDC</button>
   </div>
 
-  <div class="lbl" id="destLbl">Chave PIX</div>
+  <label class="lbl" id="destLbl" for="dest">Chave PIX</label>
   <div class="field"><input id="dest" placeholder="CPF, e-mail, telefone ou chave aleatoria"></div>
   <div class="hint" id="destHint">Use uma chave do mesmo CPF/CNPJ do titular da conta.</div>
 

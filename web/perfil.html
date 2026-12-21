@@ -20,7 +20,7 @@ h1{font-size:22px;margin-bottom:4px}
 .box{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:24px}
 .f{margin-bottom:16px}
 .f label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#6d8aa9;margin-bottom:6px}
-.f input{width:100%;background:#070d16;border:1px solid #1d3350;border-radius:10px;padding:12px 14px;color:#eef4fd;font-size:15px;font-family:inherit;outline:none}
+.f input{width:100%;min-width:0;background:#070d16;border:1px solid #1d3350;border-radius:10px;padding:12px 14px;color:#eef4fd;font-size:15px;font-family:inherit;outline:none}
 .f input:focus{border-color:#2f6fb8}
 .f small{display:block;font-size:10.5px;color:#54626f;margin-top:5px}
 .b{display:inline-block;padding:13px 26px;border-radius:11px;font-weight:700;font-size:15px;cursor:pointer;border:none;background:var(--g);color:#03121b}
@@ -30,7 +30,13 @@ h1{font-size:22px;margin-bottom:4px}
 .err{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
 .linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .b.mini{padding:10px 14px;font-size:13px}
-#cod{width:110px;text-align:center;letter-spacing:4px;font-size:17px}
+#cod{width:110px;min-width:0;text-align:center;letter-spacing:4px;font-size:17px}
+@media (max-width:800px){
+.nw{flex-wrap:wrap;gap:12px}
+.linha{flex-direction:column;align-items:stretch}
+.linha .b{width:100%}
+#cod{width:100%}
+}
 </style>
 </head>
 <body>
@@ -49,15 +55,15 @@ h1{font-size:22px;margin-bottom:4px}
 <div class="msg" id="msg"></div>
 
 <div class="box">
-  <div class="f"><label>Nome completo</label><input id="nome" maxlength="80" autocomplete="name"></div>
-  <div class="f"><label>Celular</label><input id="phone" type="tel" inputmode="numeric" maxlength="16" placeholder="(21) 99999-9999"><small>Usado para contato e avisos.</small></div>
-  <div class="f"><label>E-mail</label><input id="email" type="email" autocomplete="email"><small>Troque com c&oacute;digo de confirma&ccedil;&atilde;o; o novo e-mail passa a valer para o login.</small></div>
-  <div class="f"><label>Confirmar novo e-mail</label>
+  <div class="f"><label for="nome">Nome completo</label><input id="nome" maxlength="80" autocomplete="name"></div>
+  <div class="f"><label for="phone">Celular</label><input id="phone" type="tel" inputmode="numeric" maxlength="16" placeholder="(21) 99999-9999"><small>Usado para contato e avisos.</small></div>
+  <div class="f"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email"><small>Troque com c&oacute;digo de confirma&ccedil;&atilde;o; o novo e-mail passa a valer para o login.</small></div>
+  <div class="f"><label for="cod">Confirmar novo e-mail</label>
     <div class="linha"><button class="b mini" id="btnCod" type="button">Enviar c&oacute;digo</button><button class="b mini" id="btnConf" type="button">Confirmar</button><input id="cod" maxlength="6" inputmode="numeric" placeholder="000000"></div>
     <small>Enviamos 6 d&iacute;gitos ao novo e-mail. O login s&oacute; muda depois da confirma&ccedil;&atilde;o.</small>
   </div>
-  <div class="f"><label>CPF</label><input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><small>Necess&aacute;rio para saque.</small></div>
-  <div class="f"><label>Chave PIX</label><input id="pix" maxlength="80"><small>Chave para receber saques.</small></div>
+  <div class="f"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><small>Necess&aacute;rio para saque.</small></div>
+  <div class="f"><label for="pix">Chave PIX</label><input id="pix" maxlength="80"><small>Chave para receber saques.</small></div>
   <button class="b" id="salvar">Salvar dados</button>
 </div>
 </main>

@@ -13,7 +13,7 @@
   header a{color:var(--mut);text-decoration:none;font-size:20px}
   header h1{font-size:16px;margin:0;font-weight:600}
   main{padding:16px;max-width:520px;margin:0 auto 60px}
-  .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:22px 0 8px}
+  .lbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:22px 0 8px}
   .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .grid button{background:var(--card);border:1px solid var(--line);color:var(--txt);padding:14px 4px;border-radius:10px;font-size:14px;cursor:pointer}
   .grid button.on{border-color:var(--ac);background:#12213d}
@@ -24,12 +24,15 @@
   .cta{width:100%;margin-top:26px;padding:16px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
   .cta:disabled{opacity:.5}
   .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px;text-align:center}
-  .box img{width:min(240px,70vw);height:auto;border-radius:10px;background:#fff;padding:8px}
+  .box img{width:min(240px,70vw);height:auto;border-radius:10px;background:#fff;padding:8px;max-width:100%}
   .copia{word-break:break-all;font-family:ui-monospace,monospace;font-size:11px;color:var(--mut);background:#0a0c16;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;text-align:left}
   .erro{color:#ff6b6b;font-size:13px;margin-top:12px}
   .st{font-size:13px;color:var(--mut);margin-top:14px}
   .st.ok{color:var(--ok);font-weight:600}
   .oculto{display:none}
+  @media (max-width:800px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+  }
 </style>
 </head>
 <body>
@@ -37,7 +40,7 @@
 <main>
   <p style="color:var(--mut);margin:0">Deposito via PIX. Credito apos confirmacao.</p>
 
-  <div class="lbl">Valor</div>
+  <label class="lbl" for="valor">Valor</label>
   <div class="grid" id="presets">
     <button data-v="200">R$ 200</button>
     <button data-v="500">R$ 500</button>
@@ -47,7 +50,7 @@
   <div class="field"><span>R$</span><input id="valor" inputmode="decimal" placeholder="0,00"></div>
   <div class="hint">Minimo R$ 200,00</div>
   <p class="hint" style="margin-top:14px">O valor entra em operacao pelo ciclo da faixa, de 30 a 90 dias, e rende 0,80% a 1,10% ao dia. O rendimento fica livre para saque na hora; o capital libera no fim do ciclo.</p>
-  <div class="lbl">CPF do pagador</div>
+  <label class="lbl" for="cpf">CPF do pagador</label>
   <div class="field"><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></div>
 
   <p class="erro oculto" id="erro"></p>
