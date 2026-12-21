@@ -3,15 +3,40 @@ const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const RESEND = Deno.env.get('RESEND_API_KEY') ?? ''
 const FROM = Deno.env.get('RESEND_FROM') ?? 'onboarding@resend.dev'
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, content-type, apikey',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS'
+const ORIGENS = new Set([
+  'https://cryptalbr.netlify.app',
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://localhost:8888',
+  'http://127.0.0.1:3000'
+])
+const corsDe = (req: Request) => {
+  const origem = req.headers.get('Origin') ?? ''
+  return {
+    'Access-Control-Allow-Origin': ORIGENS.has(origem) ? origem : 'https://cryptalbr.netlify.app',
+    'Access-Control-Allow-Headers': 'authorization, content-type, apikey',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin'
+  }
 }
-const json = (b: unknown, s = 200) =>
-  new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } })
+
+const gerarCodigo = () => {
+  const limite = 1000000
+  const teto = Math.floor(0x100000000 / limite) * limite
+  const buf = new Uint32Array(1)
+  let n: number
+  do {
+    crypto.getRandomValues(buf)
+    n = buf[0]
+  } while (n >= teto)
+  return String(n % limite).padStart(6, '0')
+}
 
 Deno.serve(async (req) => {
+  const cors = corsDe(req)
+  const json = (b: unknown, s = 200) =>
+    new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } })
+
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ erro: 'metodo' }, 405)
 
@@ -31,7 +56,7 @@ Deno.serve(async (req) => {
   const h = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }
 
   if (!codigo) {
-    const c = String(Math.floor(100000 + Math.random() * 900000))
+    const c = gerarCodigo()
     await fetch(`${SB}/rest/v1/email_codigos?user_id=eq.${user.id}&usado=eq.false`, { method: 'PATCH', headers: h, body: JSON.stringify({ usado: true }) })
     const r = await fetch(`${SB}/rest/v1/email_codigos`, {
       method: 'POST', headers: h,
@@ -55,6 +80,7 @@ Deno.serve(async (req) => {
   const rc = await fetch(`${SB}/rest/v1/email_codigos?user_id=eq.${user.id}&email_novo=eq.${encodeURIComponent(email)}&usado=eq.false&select=id,codigo,expira_em,tentativas&order=created_at.desc&limit=1`, { headers: h })
   const reg = (await rc.json())[0]
   if (!reg) return json({ erro: 'codigo nao encontrado' }, 400)
+  if (reg.tentativas >= 5) return json({ erro: 'codigo bloqueado por tentativas' }, 400)
   if (new Date(reg.expira_em) < new Date()) return json({ erro: 'codigo expirado' }, 400)
   if (codigo !== reg.codigo) {
     await fetch(`${SB}/rest/v1/email_codigos?id=eq.${reg.id}`, { method: 'PATCH', headers: h, body: JSON.stringify({ tentativas: reg.tentativas + 1 }) })
@@ -64,7 +90,9 @@ Deno.serve(async (req) => {
   const upd = await fetch(`${SB}/auth/v1/admin/users/${user.id}`, { method: 'PUT', headers: h, body: JSON.stringify({ email, email_confirm: true }) })
   if (!upd.ok) return json({ erro: 'falha ao trocar no login', detalhe: await upd.text() }, 502)
 
-  await fetch(`${SB}/rest/v1/users?id=eq.${user.id}`, { method: 'PATCH', headers: h, body: JSON.stringify({ email }) })
-  await fetch(`${SB}/rest/v1/email_codigos?id=eq.${reg.id}`, { method: 'PATCH', headers: h, body: JSON.stringify({ usado: true }) })
+  const pr = await fetch(`${SB}/rest/v1/users?id=eq.${user.id}`, { method: 'PATCH', headers: h, body: JSON.stringify({ email }) })
+  if (!pr.ok) return json({ erro: 'falha ao atualizar perfil' }, 502)
+  const cons = await fetch(`${SB}/rest/v1/email_codigos?id=eq.${reg.id}`, { method: 'PATCH', headers: h, body: JSON.stringify({ usado: true }) })
+  if (!cons.ok) return json({ erro: 'falha ao consumir codigo' }, 500)
   return json({ ok: true })
 })
