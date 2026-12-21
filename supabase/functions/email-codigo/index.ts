@@ -3,17 +3,25 @@ const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const RESEND = Deno.env.get('RESEND_API_KEY') ?? ''
 const FROM = Deno.env.get('RESEND_FROM') ?? 'onboarding@resend.dev'
 
-const ORIGENS = new Set([
-  'https://cryptalbr.netlify.app',
-  'http://localhost:3000',
-  'http://localhost:5173',
-  'http://localhost:8888',
-  'http://127.0.0.1:3000'
-])
+const ORIGEM_PAGES = 'https://cryptal-tecnologia.github.io'
+
+const origemPermitida = (origem: string) => {
+  let url: URL
+  try {
+    url = new URL(origem)
+  } catch {
+    return false
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return false
+  const host = url.hostname.toLowerCase()
+  if (host.endsWith('.github.io')) return true
+  return host === 'localhost' || host === '127.0.0.1'
+}
+
 const corsDe = (req: Request) => {
   const origem = req.headers.get('Origin') ?? ''
   return {
-    'Access-Control-Allow-Origin': ORIGENS.has(origem) ? origem : 'https://cryptalbr.netlify.app',
+    'Access-Control-Allow-Origin': origemPermitida(origem) ? origem : ORIGEM_PAGES,
     'Access-Control-Allow-Headers': 'authorization, content-type, apikey',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     Vary: 'Origin'
