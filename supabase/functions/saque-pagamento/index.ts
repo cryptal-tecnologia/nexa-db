@@ -87,6 +87,7 @@ const processar = async (saque: Saque) => {
   const t = await transferir(saque)
   const transferId = t.corpo && typeof t.corpo === 'object' ? String((t.corpo as Record<string, unknown>).id ?? '') : ''
   if (t.ok && transferId) {
+    await patch('withdrawals', `id=eq.${saque.id}`, { asaas_transfer_id: transferId })
     const pago = await rpc('saque_marcar', { p_withdrawal_id: saque.id, p_status: 'paid', p_transfer_id: transferId })
     if (!pago.ok) return { id: saque.id, erro: 'transfer criada mas marcacao falhou: ' + pago.texto.slice(0, 200) }
     return { id: saque.id, ok: true, transfer: transferId }

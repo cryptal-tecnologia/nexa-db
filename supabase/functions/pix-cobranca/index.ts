@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
   if (!/^[0-9a-f-]{36}$/i.test(depositId)) return json({ error: 'deposit_id invalido' }, 400)
 
   const rd = await fetch(
-    `${SB}/rest/v1/deposits?id=eq.${encodeURIComponent(depositId)}&select=id,user_id,amount,status`,
+    `${SB}/rest/v1/deposits?id=eq.${encodeURIComponent(depositId)}&select=id,user_id,amount,status,asaas_payment_id`,
     { headers: hUser }
   )
   if (!rd.ok) return json({ error: 'falha ao consultar deposito' }, 502)
@@ -114,6 +114,29 @@ Deno.serve(async (req) => {
 
   const amount = Number(deposito.amount)
   if (!Number.isFinite(amount) || amount < 20000) return json({ error: 'minimo de 20000 centavos' }, 400)
+
+  const reaproveita = async (idPagamento: string) => {
+    const r = await asaas(`/payments/${encodeURIComponent(idPagamento)}/pixQrCode`, { method: 'GET' })
+    if (!r.ok || !r.corpo || typeof r.corpo !== 'object') return null
+    const q = r.corpo as Record<string, unknown>
+    const p = typeof q.payload === 'string' ? q.payload : ''
+    if (!p) return null
+    return {
+      payload: p,
+      ...(typeof q.encodedImage === 'string' && q.encodedImage ? { qr: 'data:image/png;base64,' + q.encodedImage } : {}),
+      expira:
+        typeof q.expirationDate === 'string' && q.expirationDate
+          ? new Date(q.expirationDate).toISOString()
+          : await expiraPadrao()
+    }
+  }
+
+  // reaproveita cobranca ja criada: retentativa nao pode gerar segunda cobranca do mesmo deposito
+  const jaCobrado = String(deposito.asaas_payment_id ?? '')
+  if (jaCobrado) {
+    const pronto = await reaproveita(jaCobrado)
+    if (pronto) return json(pronto)
+  }
 
   const ru2 = await fetch(`${SB}/rest/v1/users?id=eq.${encodeURIComponent(uid)}&select=nome,cpf,asaas_customer_id`, {
     headers: hUser
