@@ -1,0 +1,10 @@
+project_id = "hmxytbtreyhqlwcugfsg"
+
+[functions.pix-cobranca]
+verify_jwt = true
+
+[functions.asaas-webhook]
+verify_jwt = false
+
+[functions.saque-pagamento]
+verify_jwt = false
