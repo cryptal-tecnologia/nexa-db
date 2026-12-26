@@ -1,4 +1,4 @@
-﻿# Diagnóstico — rendimento creditado acima do esperado
+# Diagnóstico — rendimento creditado acima do esperado
 
 Data: 26/12/2026 (America/Sao_Paulo). Consultas somente leitura em produção (cryptal-prod, hmxytbtreyhqlwcugfsg). Nenhuma escrita no banco nesta rodada.
 
@@ -148,3 +148,24 @@ Causa inequívoca de estado (saldos já creditados e salto de offline). Exige de
 4. Só truncar a composição (parar de compor): mudar a base de `saldo_disponivel` para holds. Impacto zero no que já foi pago e encerra a inflação de base, mas exige migração de função.
 
 A opção 1 é a menor e a mais aderente a "acima do esperado": para a seed dupla e devolve o excedente sem tocar na fórmula. A opção 2 é a que deixa o disponível igual ao rendimento de fato da regra vigente.
+
+## Decisão de 26/12/2026
+
+Os saldos das carteiras existentes ficam como estão. Nada é cortado, nada é recalculado. As quatro opções da seção "Correção" ficam registradas como histórico e não serão aplicadas agora.
+
+O efeito prático, medido em 26/12/2026 somente leitura: o passivo atual é 6.040.029 centavos (disponível 6.035.029 mais travado 5.000; 5.000 de bônus em hold) e o principal aportado é 5.129.570 (soma de `deposits.amount`, com 12 confirmações e nenhum estorno). O passivo permanece acima do principal aportado, e isso é aceito. O excedente de 910.459 centavos é o rendimento e resíduos já creditados; não há lastro externo para ele hoje, a cobertura de caixa fica na pendência de tesouraria própria e a decisão não a altera.
+
+Números complementares da mesma leitura: disponível somado 6.035.029, travado 5.000, comissão 0, carteiras 3, holds não liberados 13 somando 5.089.570. O passivo não muda com esta decisão.
+
+## Regra vigente para contas novas
+
+A função viva em produção é idêntica à migration 047, conferida por `pg_get_functiondef('public.accrual_diario')` em 26/12/2026:
+
+- base = soma de `deposit_holds` com `released = false`, por usuário;
+- divisor `240000` = `10000 * 24`, ou seja taxa cheia repartida em 24 parcelas horárias;
+- credita `floor((peso + accrual_carry) / 240000)` em `saldo_disponivel` e regrava `accrual_carry` com o resto menor que 240000;
+- elegibilidade por hold ativo e dedupe de 50 minutos; cron `7 * * * *`.
+
+Não há composição de saldo, não há base em `saldo_disponivel` e não há dupla execução. A regra para conta nova a partir de agora já é a correta. Nenhuma mudança de função é necessária. O que ficou fora da regra é só o histórico: o salto de offline de 02/12/2026 e a seed retroativa da 049, que a decisão acima mantém no saldo.
+
+Nota de leitura: a base do accrual são os holds, então o bônus de 5% travado não rende e o accrual não compõe. Isso vale para conta nova e é o comportamento esperado.
