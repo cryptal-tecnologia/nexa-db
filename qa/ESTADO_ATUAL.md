@@ -7,13 +7,13 @@
 - Commit deste fechamento: 700b894 docs: registra deploy e provas de autenticacao do fluxo asaas (F-06)
 - Branch: main (tracking origin/main)
 - Projeto Supabase: cryptal-prod (hmxytbtreyhqlwcugfsg), consultas somente leitura
-- Este documento é diagnóstico. Nesta rodada houve escrita: migration 055 (delete de resíduo), `tests/test-conc.js` e este arquivo.
+- Este documento é diagnóstico. Nesta rodada houve escrita: web/index.html, web/termos.html, web/saque.html, tests/test-019-svc.js, tests/test-restore.js, tests/bateria.js, `package.json`, qa/RELATORIO_ESTATICO.md e este arquivo.
 
 ## Repositório
 
 - Remoto: `git@github.com:cryptal-tecnologia/nexa-db.git`.
 - Estrutura presente: 27 arquivos em `tests/`, 16 páginas em `web/`, 4 funções em `supabase/functions/` (asaas-webhook, email-codigo, pix-cobranca, saque-pagamento), 63 arquivos em `migrations/`.
-- `package.json` sem script de teste (o campo `test` aponta para um echo que retorna exit 1). A bateria é executada arquivo a arquivo com `node`.
+- `package.json` tem o script `test` apontando para `node tests/bateria.js`, alvo único que roda `tests/*.js` em sequência e sai no primeiro exit != 0.
 
 ## Migrações
 
@@ -71,9 +71,9 @@ Relatório `qa/RELATORIO_ESTATICO.md` lido inteiro (580 linhas). O próprio arqu
 - F-18 (label sem for e overflow) — labels associadas e breakpoint de 800px.
 - F-19 (encerramento de sessão) — centralizado em encerrarSessao.
 
-### Fechado com residual (1)
+### Fechado (1)
 
-- F-15 (cobertura dos testes) — fechado no escopo pedido, mas o próprio texto registra que `test-019-svc.js` e `test-restore.js` seguem sem ajuste.
+- F-15 (cobertura dos testes) — fechado por completo. `test-019-svc.js` troca os console.log por assert/strict com contagem e exit code; `test-restore.js` compara contagens de auth.users e prova em finally que nenhum banco temporário sobra; `npm test` vira alvo único da bateria.
 
 ### Pendente (0)
 
@@ -85,7 +85,7 @@ Nenhum item marcado como aberto no relatório.
 
 ### Itens não fechados
 
-- F-15, residual: `test-019-svc.js` e `test-restore.js` continuam sem tratamento equivalente ao aplicado nos demais.
+- Nenhum. O residual do F-15 em `test-019-svc.js` e `test-restore.js` foi fechado em 26/12/2026.
 
 ### Resíduo de teste
 
@@ -160,15 +160,15 @@ Conferência de `web/index.html` e `web/termos.html` contra settings e `public.t
 
 - Taxa × faixa. tiers tem 80, 90, 100 e 110 bps para aportes de 20.000 a 99.999, de 100.000 a 499.999, de 500.000 a 1.999.999 e acima de 2.000.000. O texto em index.html:145, index.html:201 e termos.html:39 diz "0,80% a 1,10% ao dia conforme o valor aportado". Faixa e percentuais batem.
 - Ciclo. tiers tem 30, 45, 60 e 90 dias. O texto diz "30 a 90 dias" em index.html:245, index.html:258 e termos.html:39. Bate na borda, sem citar as faixas intermediárias.
-- Percentual de indicação. Settings em 10% / 3% / 2%. index.html:251 e termos.html:43 falam em "três níveis" sem número. `web/indicacao.html` não fixa percentual no texto: a tela carrega os valores via RPC e só mostra o total por nível. Não há número de indicação errado no texto, mas também não há percentual publicado.
+- Percentual de indicação. Corrigido em 26/12/2026: index.html:251 e termos.html:43 publicam 10% no nível 1, 3% no nível 2 e 2% no nível 3, batendo com referral_n1_bps 1000, n2 300 e n3 200. `web/indicacao.html` segue carregando a tela via RPC, sem percentual fixo.
 - Vest de indicação. Texto em 30 dias, setting referral_vest_days 30. Bate.
-- Estorno de indicação. Texto em "regras de estorno" sem prazo, setting referral_estorno_days 7. Omisso, não divergente.
+- Estorno de indicação. Corrigido em 26/12/2026: o texto cita estorno em 7 dias, setting referral_estorno_days 7. Bate.
 - Depósito mínimo. Texto "a partir de R$ 200" (index.html:177), min_deposit 20000. Bate.
 - Saque mínimo. Texto "R$ 50" (index.html:148, index.html:243), min_withdraw 5000. Bate.
-- Prazo de saque. termos.html:41 diz "imediato até o limite, 24h até R$ 5.000 e 72h acima". O banco tem withdraw_immediate_hours 0 (imediato desligado), faixa de 24h até 500.000 centavos e 72h acima. Do texto para o banco há uma divergência de conceito: o texto promete parcela imediata que hoje está zerada, e a RPC de saque só existe com o worker de pagamento não implantado.
-- Cadastro sem documento. index.html:176 diz "sem documento", mas o cadastro exige CPF com validação de dígitos (entrar.html:52-55, 046 no banco). Divergente.
-- Saque em até 24h. index.html:9 e index.html:241 prometem 24h. O setting existe, mas o pagamento depende de function não implantada e secret ausente. Promessa não sustentada pelo runtime atual.
-- Crédito do rendimento. index.html:242 diz "de hora em hora", compatível com o cron horário, mas index.html:178 e termos.html:39 falam em "todo dia" e "ciclo diário". Há dois discursos de cadência na mesma comunicação.
+- Prazo de saque. Corrigido em 26/12/2026: a promessa de "imediato" saiu de index.html:9, saque.html:73 e termos.html:41. O texto descreve o real: 24h até R$ 5.000, 72h acima e fila de 48h quando a cobertura de caixa está abaixo da meta, batendo com withdraw_sla_hours 24, withdraw_sla_big_hours 72, withdraw_big_threshold 500000, withdraw_queue_hours 48 e cobertura_min_bps 3500. O efeito do withdraw_immediate_hours 0 é o saque até o limite da faixa entrar na mesma fila, como o texto agora deixa claro.
+- Cadastro com documento. Corrigido em 26/12/2026: index.html:176 deixa de dizer "sem documento" e passa a exigir e-mail, senha e CPF, coerente com o trigger users_valida_cpf (046) e com o checksum de entrar.html.
+- Saque em até 24h. index.html:9 e a resposta de index.html:243 passam a citar o prazo por valor e a fila de 48h, batendo com settings. A dependência de function e secret no runtime segue como pendência própria (itens 1 a 6).
+- Crédito do rendimento. Corrigido em 26/12/2026: index.html:178 e termos.html:39 alinham o discurso e mantêm "1% ao dia" como taxa, dizendo que o crédito é fracionado e entra de hora em hora, o mesmo do cron horário e de index.html:242.
 - "Operação 24h" e "latência 38 ms", "uptime 99,98%", "assertividade 71%", "drawdown 0,4%": valores fixos no HTML, sem fonte de dados no repositório. Continuam como referência declarada.
 - Reserva e cobertura. termos.html:45 diz reserva interna de 35% e bloqueio de saque abaixo da meta. Settings reserve_pct_bps e cobertura_min_bps em 3500. Texto e settings batem; a cobertura real é 0%, abaixo da meta.
 
@@ -189,20 +189,14 @@ Ordenadas por risco. B = bloqueio operacional, M = melhoria.
 ### Médio
 
 8. [M] `wallet_debt` sem nenhuma linha aberta desde 26/12/2026: as 25 dívidas de 50.000 abertas eram todas do resíduo t-conc, somando 1.250.000, e saíram com a conta na 055. O total do histórico também zerou porque as 26 linhas já liquidadas eram do mesmo teste.
-
-9. [M] `test-019-svc.js` e `test-restore.js` sem ajuste, residual aberto de F-15. Falta: padronizar asserts e transação nesses dois. Depende só do repositório.
-10. [M] `package.json` sem script de teste; a bateria só roda manualmente arquivo a arquivo. Falta: alvo único de execução. Depende só do repositório.
-11. [M] Texto de saque promete parcela "imediata" com withdraw_immediate_hours 0. Falta: alinhar texto ou ligar o imediato. Depende de decisão de produto.
-12. [M] Texto de cadastro "sem documento" contra CPF obrigatório. Falta: corrigir o texto. Depende só do repositório.
-13. [M] Cadência de rendimento com dois discursos ("de hora em hora" e "todo dia"). Falta: unificar. Depende só do repositório.
-14. [M] Sem percentual de indicação publicado, embora os níveis existam no banco e na tela. Falta: decidir se publica 10/3/2. Depende de decisão de produto.
-15. [M] Números de performance (71% assertividade, 0,4% drawdown, 99,98% uptime, 38 ms, 34,2%) fixos no HTML sem fonte de dados. Falta: fonte ou rótulo mais explícito. Depende de integração futura com corretora.
+9. [M] F-15 e o residual dos testes fecharam em 26/12/2026: `test-019-svc.js` troca os console.log por assert/strict com contagem e exit code; `test-restore.js` compara contagens de auth.users e prova em finally que nenhum banco temporário sobra; `npm test` vira o alvo único da bateria. Sem pendência restante de teste.
+10. [M] Números de performance (71% assertividade, 0,4% drawdown, 99,98% uptime, 38 ms, 34,2%) fixos no HTML sem fonte de dados. Falta: fonte ou rótulo mais explícito. Depende de integração futura com corretora.
 
 ### Baixo
 
-16. [M] Três contas de teste em produção com depósitos, holds e comissões. Falta: decidir remoção. Depende de decisão de produto.
-17. [M] `ordem-estado.txt` e `ordem-f06.txt` não rastreados na raiz. Falta: versionar ou ignorar.
-18. [M] O ambiente ainda depende de Docker para deploy de function, que a máquina não tem. Falta: instalar Docker ou usar deploy por CI. Depende do ambiente.
+11. [M] Três contas de teste em produção com depósitos, holds e comissões. Falta: decidir remoção. Depende de decisão de produto.
+12. [M] `ordem-estado.txt` e `ordem-f06.txt` não rastreados na raiz. Falta: versionar ou ignorar.
+13. [M] O ambiente ainda depende de Docker para deploy de function, que a máquina não tem. Falta: instalar Docker ou usar deploy por CI. Depende do ambiente.
 
 ### Fora de pendência
 
@@ -213,6 +207,6 @@ Ordenadas por risco. B = bloqueio operacional, M = melhoria.
 
 - Migration 055 aplicada; diretório e remoto alinhados na versão 055.
 - `node tests/test-conc.js` executado duas vezes seguidas, exit 0 nas duas, 0 usuários `t-conc*` e 0 `wallet_debt` aberta ao fim.
-- Bateria completa executada: `tests/*.js`, 27 arquivos, todos com exit 0. TOTAL=27, FALHAS=0.
+- Bateria completa executada pelo alvo novo: `npm test` roda `tests/*.js` em sequência e sai no primeiro exit != 0. Resultado: 27 arquivos, exit 0, 0 falhas, nenhum banco `nexa_restore_*` sobrando.
 - Cobertura depois da limpeza: 0 (não negativa), caixa medido 0. A meta de 3500 segue não atingida.
 

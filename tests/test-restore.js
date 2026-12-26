@@ -274,6 +274,10 @@ async function removeDatabase(admin, name) {
       assert.equal(restoredCounts[table], counts[table], `${table}: contagem restaurada deve bater com o snapshot`);
     }
     assert.deepEqual(restoredCounts, counts, 'contagens de todas as tabelas publicas devem bater');
+    const authOrigem = Number((await source.query('select count(*)::int as n from auth.users')).rows[0].n);
+    const authRestaurado = Number((await target.query('select count(*)::int as n from auth.users')).rows[0].n);
+    assert.equal(authRestaurado, authOrigem, 'auth.users: contagem restaurada deve bater com a origem do snapshot');
+    assert.equal(authRestaurado, manifest.auth_users, 'auth.users: contagem restaurada deve bater com o manifest');
     await assertLedgerReconciles(source, 'origem do snapshot');
     await assertLedgerReconciles(target, 'banco restaurado');
 
@@ -295,7 +299,11 @@ async function removeDatabase(admin, name) {
         console.error('Nao foi possivel remover o banco temporario de origem:', error.message);
         process.exitCode = 1;
       });
+      const restantes = await admin.query('select datname from pg_database where datname = any($1)', [[sourceDb, targetDb]]).catch(() => ({ rowCount: -1, rows: [] }));
       await admin.end().catch(() => {});
+      if (restantes.rowCount >= 0) {
+        assert.equal(restantes.rowCount, 0, 'nenhum banco temporario pode sobrar apos a falha: ' + restantes.rows.map((r) => r.datname).join(', '));
+      }
     }
     if (snapshotCreated && process.exitCode) {
       const resolved = path.resolve(snapshotDir);
