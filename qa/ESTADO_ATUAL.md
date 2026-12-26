@@ -99,9 +99,10 @@ Nenhum item marcado como aberto no relatório.
 
 ## Functions
 
-- Implantadas no projeto (`supabase functions list`): apenas `email-codigo`, status ACTIVE, versão 3.
-- Só no repositório, sem deploy: `pix-cobranca`, `asaas-webhook`, `saque-pagamento`.
-- Consequência direta: depósito PIX, conciliação por webhook e pagamento de saque não rodam em produção. A tela de depósito chama `pix-cobranca`, que não está implantada.
+- Implantadas no projeto (`supabase functions list`): `asaas-webhook`, `saque-pagamento` e `pix-cobranca` ACTIVE na versão 1, além de `email-codigo` ACTIVE na versão 4.
+- Deploy feito com `supabase functions deploy --use-api`, sem Docker. `asaas-webhook` e `saque-pagamento` estão com JWT desligado e autenticam por token próprio em comparação de tempo constante; `pix-cobranca` exige JWT e valida o dono do depósito.
+- Autenticação provada em produção por curl.exe: `pix-cobranca` sem sessão e com Bearer inválido dá 401; `asaas-webhook` sem token e com token errado dá 401 e com o token correto dá 200; `saque-pagamento` sem `x-worker-token` dá 401 e com o token correto passa da autenticação. O replay do mesmo evento devolve 200 sem duplicar crédito.
+- Ressalva: não há depósito PIX real confirmado. O 200 do webhook foi com evento sintético (`pay-inexistente`), e `saque-pagamento` para em 500 com `ASAAS_API_KEY nao configurada` já depois da autenticação. A tela de depósito chama `pix-cobranca` na URL de produção do projeto.
 
 ## Números
 
@@ -144,16 +145,13 @@ Valores vigentes em `public.settings`:
 
 ## Segredos
 
-`supabase secrets list` só devolve nomes. Já configurados: RESEND_API_KEY, RESEND_FROM, SUPABASE_ANON_KEY, SUPABASE_DB_URL, SUPABASE_JWKS, SUPABASE_PUBLISHABLE_KEYS, SUPABASE_SECRET_KEYS, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_URL.
+`supabase secrets list` devolve nomes e hash, sem o valor.
 
-Chaves pedidas e ausentes:
+- Configurados: WORKER_TOKEN, ASAAS_WEBHOOK_TOKEN e ASAAS_BASE_URL em `https://api-sandbox.asaas.com/v3`. Os demais são RESEND_API_KEY, RESEND_FROM, SUPABASE_ANON_KEY, SUPABASE_DB_URL, SUPABASE_JWKS, SUPABASE_PUBLISHABLE_KEYS, SUPABASE_SECRET_KEYS, SUPABASE_SERVICE_ROLE_KEY e SUPABASE_URL.
+- WORKER_TOKEN e ASAAS_WEBHOOK_TOKEN foram gerados localmente e estão em `asaas-tokens.local.txt`, fora do git. Os valores gravados no projeto batem com esse arquivo.
+- ASAAS_API_KEY continua ausente. É a única chave que falta para cobrar e transferir.
+- ASAAS_BASE_URL está no sandbox e precisa ser trocada junto com uma chave de produção: chave de produção sobre URL de sandbox falha na autenticação do Asaas.
 
-- ASAAS_API_KEY: ausente
-- ASAAS_WEBHOOK_TOKEN: ausente
-- WORKER_TOKEN: ausente
-- ASAAS_BASE_URL: ausente
-
-As quatro chaves do Asaas/worker não existem no projeto. Mesmo com deploy das funções, elas não funcionariam sem esses segredos.
 ## Divergências de texto
 
 Conferência de `web/index.html` e `web/termos.html` contra settings e `public.tiers`.
@@ -165,9 +163,8 @@ Conferência de `web/index.html` e `web/termos.html` contra settings e `public.t
 - Estorno de indicação. Corrigido em 26/12/2026: o texto cita estorno em 7 dias, setting referral_estorno_days 7. Bate.
 - Depósito mínimo. Texto "a partir de R$ 200" (index.html:177), min_deposit 20000. Bate.
 - Saque mínimo. Texto "R$ 50" (index.html:148, index.html:243), min_withdraw 5000. Bate.
-- Prazo de saque. Corrigido em 26/12/2026: a promessa de "imediato" saiu de index.html:9, saque.html:73 e termos.html:41. O texto descreve o real: 24h até R$ 5.000, 72h acima e fila de 48h quando a cobertura de caixa está abaixo da meta, batendo com withdraw_sla_hours 24, withdraw_sla_big_hours 72, withdraw_big_threshold 500000, withdraw_queue_hours 48 e cobertura_min_bps 3500. O efeito do withdraw_immediate_hours 0 é o saque até o limite da faixa entrar na mesma fila, como o texto agora deixa claro.
 - Cadastro com documento. Corrigido em 26/12/2026: index.html:176 deixa de dizer "sem documento" e passa a exigir e-mail, senha e CPF, coerente com o trigger users_valida_cpf (046) e com o checksum de entrar.html.
-- Saque em até 24h. index.html:9 e a resposta de index.html:243 passam a citar o prazo por valor e a fila de 48h, batendo com settings. A dependência de function e secret no runtime segue como pendência própria (itens 1 a 6).
+- Saque em até 24h. index.html:9 e a resposta de index.html:243 passam a citar o prazo por valor e a fila de 48h, batendo com settings. A dependência de chave e de webhook cadastrado no runtime segue como pendência própria (itens 2 e 3).
 - Crédito do rendimento. Corrigido em 26/12/2026: index.html:178 e termos.html:39 alinham o discurso e mantêm "1% ao dia" como taxa, dizendo que o crédito é fracionado e entra de hora em hora, o mesmo do cron horário e de index.html:242.
 - "Operação 24h" e "latência 38 ms", "uptime 99,98%", "assertividade 71%", "drawdown 0,4%": valores fixos no HTML, sem fonte de dados no repositório. Continuam como referência declarada.
 - Reserva e cobertura. termos.html:45 diz reserva interna de 35% e bloqueio de saque abaixo da meta. Settings reserve_pct_bps e cobertura_min_bps em 3500. Texto e settings batem; a cobertura real é 0%, abaixo da meta.
@@ -178,16 +175,16 @@ Ordenadas por risco. B = bloqueio operacional, M = melhoria.
 
 ### Alto
 
-1. [B] Funções `pix-cobranca`, `asaas-webhook` e `saque-pagamento` não implantadas. Sem elas não há depósito PIX, confirmação por webhook nem pagamento de saque em produção. Falta: deploy das três funções. Depende de credencial e ambiente com Docker, que o próprio relatório aponta como ausente na máquina.
-2. [B] Quatro segredos ausentes: ASAAS_API_KEY, ASAAS_WEBHOOK_TOKEN, WORKER_TOKEN, ASAAS_BASE_URL. Sem eles, mesmo com deploy, as funções quebram. Para saque ainda dependem de SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY, que existem. Falta: criar as chaves no painel Asaas e gravar via `supabase secrets set`. Depende de conta Asaas e de terceiro (Asaas) para gerar as chaves.
-3. [B] Webhook do Asaas não cadastrado. A função asaas-webhook valida o header asaas-access-token, mas não há prova de cadastro do endpoint no painel Asaas. Falta: cadastrar a URL da function e o token no Asaas. Depende de conta Asaas e de deploy prévio da função.
+1. [B] Funções do fluxo Asaas implantadas com `supabase functions deploy --use-api`, sem Docker: asaas-webhook, pix-cobranca e saque-pagamento ACTIVE na versão 1, JWT desligado nas duas de serviço. Autenticação provada por curl.exe: pix-cobranca sem sessão 401, pix-cobranca com Bearer inválido 401, asaas-webhook com o token correto 200, replay do mesmo evento 200 sem duplicar crédito, saque-pagamento sem `x-worker-token` 401 e com o token correto passa da autenticação (500 por chave ausente). Falta: cobrança real ponta a ponta, que depende dos itens 2 e 3.
+2. [B] ASAAS_API_KEY ausente. É a única chave que falta: `pix-cobranca` não cria cobrança e `saque-pagamento` responde 500 antes de transferir. Enquanto ASAAS_BASE_URL aponta para sandbox, a chave tem de ser de sandbox, e as duas trocam juntas quando houver chave de produção. Falta: criar a chave no painel Asaas e gravar via `supabase secrets set`. Depende de conta Asaas e de terceiro.
+3. [B] Webhook do Asaas não cadastrado no painel. A função asaas-webhook está ACTIVE e já recusa token errado com 401, mas nenhum evento chega porque o endpoint não está registrado. URL e token estão prontos: `https://hmxytbtreyhqlwcugfsg.supabase.co/functions/v1/asaas-webhook`, header `asaas-access-token` com o valor de `asaas-tokens.local.txt`. Falta: cadastrar o endpoint no painel Asaas. Depende de conta Asaas.
 4. [B] Cobertura de caixa zerada: cobertura_bps 0 contra meta de 3500. Caixa medido 0 e passivo 6.040.029. A limpeza do resíduo tirou o caixa do negativo (-2.200.000) e o levou a exatamente 0, ou seja, o passivo segue sem lastro externo. Falta: aporte de caixa externo ou revisão da política de saque. Depende de decisão de tesouraria, não de código.
-5. [B] Zero depósitos PIX confirmados no histórico. Todos os 12 confirmados vieram do caminho `operar` (RPC que cria depósito sintético). O fluxo PIX real nunca fechou uma confirmação em produção. Falta: o mesmo conjunto do item 1 mais teste com valor real em sandbox Asaas. Depende de credencial e de terceiro.
-6. [B] Todo o pagamento de saque é manual hoje: os 25 saques `paid` eram do resíduo e saíram na 055, então o ledger não tem nenhum saque no momento; a fila `cryptal-processar-fila-saque` roda a cada 10 minutos mas a function que transfere não está implantada. Falta: function implantada e credencial de transferência. Depende de terceiro (Asaas).
-7. [M] Ledger ainda concentrado no caminho `operar`: 13 depósitos de origem `operar` (12 confirmados, 1 pendente), 514 accruals e 3 carteiras. O resíduo de concorrência saiu em 26/12/2026 pela 055 e o teste não volta a deixar resíduo. Falta: depósito PIX real confirmado, que depende do fluxo Asaas.
+5. [B] Zero depósitos PIX confirmados no histórico. Todos os 12 confirmados vieram do caminho `operar` (RPC que cria depósito sintético). O fluxo PIX real nunca fechou uma confirmação em produção. Falta: os itens 2 e 3 mais teste com valor real em sandbox Asaas. Depende de credencial e de terceiro.
+6. [B] Nenhum saque passou pelo worker automático: os 25 saques `paid` eram do resíduo e saíram na 055, então o ledger não tem saque nenhum no momento. A fila `cryptal-processar-fila-saque` roda a cada 10 minutos e chama `saque-pagamento`, mas sem ASAAS_API_KEY o worker responde 500 e nada é transferido. Falta: item 2 e um saque de teste ponta a ponta. Depende de terceiro (Asaas).
 
 ### Médio
 
+7. [M] Ledger ainda concentrado no caminho `operar`: 13 depósitos de origem `operar` (12 confirmados, 1 pendente), 514 accruals e 3 carteiras. O resíduo de concorrência saiu em 26/12/2026 pela 055 e o teste não volta a deixar resíduo. Falta: depósito PIX real confirmado, que depende do fluxo Asaas.
 8. [M] `wallet_debt` sem nenhuma linha aberta desde 26/12/2026: as 25 dívidas de 50.000 abertas eram todas do resíduo t-conc, somando 1.250.000, e saíram com a conta na 055. O total do histórico também zerou porque as 26 linhas já liquidadas eram do mesmo teste.
 9. [M] F-15 e o residual dos testes fecharam em 26/12/2026: `test-019-svc.js` troca os console.log por assert/strict com contagem e exit code; `test-restore.js` compara contagens de auth.users e prova em finally que nenhum banco temporário sobra; `npm test` vira o alvo único da bateria. Sem pendência restante de teste.
 10. [M] Números de performance (71% assertividade, 0,4% drawdown, 99,98% uptime, 38 ms, 34,2%) fixos no HTML sem fonte de dados. Falta: fonte ou rótulo mais explícito. Depende de integração futura com corretora.
@@ -195,8 +192,8 @@ Ordenadas por risco. B = bloqueio operacional, M = melhoria.
 ### Baixo
 
 11. [M] Três contas de teste em produção com depósitos, holds e comissões. Falta: decidir remoção. Depende de decisão de produto.
-12. [M] `ordem-estado.txt` e `ordem-f06.txt` não rastreados na raiz. Falta: versionar ou ignorar.
-13. [M] O ambiente ainda depende de Docker para deploy de function, que a máquina não tem. Falta: instalar Docker ou usar deploy por CI. Depende do ambiente.
+12. [M] `ordem-estado.txt` e `ordem-f06.txt` já estão cobertos pelo `.gitignore` (`ordem-*.txt`, linha 20), então ficam fora do índice por regra, não por esquecimento. Nada a fazer além de manter a regra; versionar só se um dia virarem artefato de projeto.
+13. [M] O deploy de function não depende mais de Docker: as três funções subiram com `supabase functions deploy --use-api` em 26/12/2026, sem bundling local. Docker só volta a ser necessário se o fluxo passar a exigir build próprio.
 
 ### Fora de pendência
 
