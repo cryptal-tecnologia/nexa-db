@@ -17,3 +17,4 @@ supabase/migrations/
 
 # Tokens locais de worker e webhook Asaas
 asaas-tokens.local.txt
+ordem-*.txt
