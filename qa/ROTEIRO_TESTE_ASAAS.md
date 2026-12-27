@@ -10,17 +10,17 @@ Convenção dos comandos: `node scripts/q.js "<sql>"` usa a conexão do `.env` e
 
 Todos precisam estar verdadeiros antes do passo 1. Se qualquer um falhar, pare e resolva.
 
-- [ ] Conta Asaas de sandbox criada, com a chave de API em mãos. A chave de sandbox começa com `$aact_hmlg_`.
-- [ ] `ASAAS_BASE_URL` gravada em `https://api-sandbox.asaas.com/v3`. Conferir: `supabase secrets list` mostra a chave `ASAAS_BASE_URL` (a saída só traz o hash).
-- [ ] `ASAAS_API_KEY` gravada com a chave de sandbox: `supabase secrets set ASAAS_API_KEY=<chave>`. A function `pix-cobranca` responde 500 com `ASAAS_API_KEY nao configurada` enquanto ela faltar.
-- [ ] `ASAAS_WEBHOOK_TOKEN` gravado com o valor de `ASAAS_WEBHOOK_TOKEN` em `asaas-tokens.local.txt`. Conferir que o hash em `supabase secrets list` é o mesmo desde 26/12/2026 02:09; se foi regravado, atualize o arquivo.
-- [ ] `WORKER_TOKEN` gravado com o valor de `WORKER_TOKEN` no mesmo arquivo. Usado no passo 7 pelo caminho B.
-- [ ] Webhook cadastrado no painel Asaas sandbox: URL `https://hmxytbtreyhqlwcugfsg.supabase.co/functions/v1/asaas-webhook`, header `asaas-access-token` com o valor de `ASAAS_WEBHOOK_TOKEN`, eventos de cobrança PIX habilitados (`PAYMENT_RECEIVED`, `PAYMENT_CONFIRMED`, `PAYMENT_OVERDUE`, `PAYMENT_DELETED`, `PAYMENT_REFUNDED`). A function tem `verify_jwt = false` e recusa token errado com 401.
-- [ ] `ASAAS_WEBHOOK_TOKEN` e `WORKER_TOKEN` no arquivo `asaas-tokens.local.txt` são os mesmos gravados no projeto. Token divergente dá 401 no webhook e no worker, e o evento se perde.
-- [ ] Site publicado: `https://cryptal-tecnologia.github.io/nexa-db/` (Pages a partir de `web/` na `main`). CORS das functions aceita `*.github.io`.
-- [ ] CPF válido de teste (checksum módulo 11, 11 dígitos, sem sequência repetida), que não esteja em `public.users`. CPF repetido barra no cadastro.
+- [ ] Conta Asaas de sandbox **ainda nao criada**. A chave vai em `asaas-tokens.local.txt`, linha `ASAAS_API_KEY=`, e o passo a passo esta em `qa/ASAAS_PENDENTE.md`. A chave de sandbox comeca com `aact_hmlg_`.
+- [x] `ASAAS_BASE_URL` gravada em `https://api-sandbox.asaas.com/v3` (hash `912ef5ca`, conferido em 27/12/2026).
+- [ ] `ASAAS_API_KEY` gravada com a chave de sandbox: `supabase secrets set ASAAS_API_KEY=<chave>`. Em 27/12/2026 a chave foi buscada em env, `.env`, `asaas-tokens.local.txt`, historico do git e `rg` na arvore e nao existe em lugar nenhum. `pix-cobranca` e `saque-pagamento` respondem 500 com `ASAAS_API_KEY nao configurada` enquanto ela faltar.
+- [x] `ASAAS_WEBHOOK_TOKEN` gravado com o valor de `asaas-tokens.local.txt`. O SHA-256 do arquivo bate com o hash do segredo (`b051cb78`) e a function responde 401 sem token e 200 com o token certo, conferido em 27/12/2026.
+- [x] `WORKER_TOKEN` gravado com o valor do mesmo arquivo. O SHA-256 bate (`7c7df8d5`); sem `x-worker-token` da 401 e com ele passa da autenticacao, conferido em 27/12/2026.
+- [ ] Webhook **nao cadastrado** ainda. A function esta ACTIVE, mas nenhum endpoint esta registrado: sem chave nao da para chamar a API. URL e token estao prontos: `https://hmxytbtreyhqlwcugfsg.supabase.co/functions/v1/asaas-webhook`, header `asaas-access-token` com o valor de `ASAAS_WEBHOOK_TOKEN`. O cadastro pela API (sem painel) esta no passo 4 de `qa/ASAAS_PENDENTE.md`.
+- [x] `ASAAS_WEBHOOK_TOKEN` e `WORKER_TOKEN` no arquivo sao os mesmos gravados no projeto, conferido por SHA-256 em 27/12/2026. Token divergente da 401 no webhook e no worker, e o evento se perde.
+- [x] Site publicado: `https://cryptal-tecnologia.github.io/nexa-db/` responde 200 e `/entrar.html` responde 200, conferido em 27/12/2026.
+- [x] CPF valido de teste, checksum modulo 11 e fora de `public.users`, ja gerado: `12075786496`.
 
-Estado conhecido do banco antes do teste, para comparação: 15 depósitos, 0 com `asaas_payment_id`, 0 PIX confirmados, 0 saques, 3 carteiras, passivo 6.040.029. Anote os números do passo 5 e compare com estes.
+Estado conhecido do banco antes do teste, para comparacao (medido em 27/12/2026 12:22): 15 depositos, 0 com `asaas_payment_id`, 0 PIX confirmados, 0 saques, 3 carteiras, passivo 6.107.093, 0 holds. O passivo subiu em relacao aos 6.040.029 de 26/12 por accrual, nao por escrita de teste. Anote os numeros do passo 5 e compare com estes.
 
 ## 1. Cadastro e login pela tela
 
