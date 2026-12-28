@@ -86,6 +86,11 @@ function mostra(t,cl){const m=document.getElementById('msg');m.textContent=t;m.c
 const refIndic=new URLSearchParams(location.search).get('ref');
 if(refIndic){const rb=document.getElementById('refBox');rb.textContent=' Voce foi indicado por '+refIndic+'.';rb.style.display='block';}
 
+function limparMensagens(){
+  var ks=[], i, k;
+  for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k&&k.indexOf('msg_')===0) ks.push(k); }
+  for(i=0;i<ks.length;i++) localStorage.removeItem(ks[i]);
+}
 async function cadastrar(){
   mostra('','');
   const nome=c_nome.value.trim(),cpf=c_cpf.value.trim(),cpfDigits=cpf.replace(/\D/g,''),email=c_email.value.trim(),senha=c_senha.value;
@@ -101,6 +106,7 @@ async function cadastrar(){
     if(accessToken){
       localStorage.setItem('cryptal_token',accessToken);
 localStorage.setItem('cryptal_refresh',data.session.refresh_token);
+      limparMensagens();
       mostra(' Conta criada! Entrando...','ok');
       setTimeout(()=>location.href='dashboard.html',600);
     }else{
@@ -121,6 +127,7 @@ async function entrar(){
     if(!r.ok)throw new Error(d.error_description||d.msg||d.message||'E-mail ou senha invalidos');
     localStorage.setItem('cryptal_refresh',d.refresh_token);
     localStorage.setItem('cryptal_token',d.access_token);
+    limparMensagens();
     mostra(' Logado! Entrando...','ok');
     setTimeout(()=>location.href='dashboard.html',400);
   }catch(e){mostra(' '+e.message,'err');btn.disabled=false;btn.textContent='Entrar';}

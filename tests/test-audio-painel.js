@@ -53,7 +53,7 @@ function montar(opts){
   ok(a.els.msgTxt.textContent==='oi', 'texto por textContent');
   ok(a.els.msg.style.display==='flex' && a.log.listeners===0, 'bloco exibido sem botao/log');
   a.els.msgFechar.onclick();
-  ok(a.log.salvos[0]==='oi|audio', 'fechar guarda texto com marca de audio');
+  ok(a.log.salvos.length===0 && a.els.msg.style.display==='none', 'fechar apenas esconde o bloco, sem localStorage');
 
   a=montar({linhas:[{texto:'oi',audio:'msg-magnata.mp3'}], vozes:[ptVoz], salvo:'oi'});
   await a.ctx.carregarMensagem('u1'); await espera();
@@ -61,11 +61,11 @@ function montar(opts){
 
   a=montar({linhas:[{texto:'oi',audio:'msg-magnata.mp3'}], vozes:[ptVoz], salvo:'oi|audio'});
   await a.ctx.carregarMensagem('u1'); await espera();
-  ok(a.log.criados===0, 'marca com audio fecha de novo');
+  ok(a.log.criados===1, 'marca com audio ainda exibe e toca');
 
   a=montar({linhas:[{texto:'oi',audio:null}], vozes:[ptVoz], salvo:'oi'});
   await a.ctx.carregarMensagem('u1'); await espera();
-  ok(a.log.criados===0, 'linha sem audio mantem marca so com texto');
+  ok(a.log.criados===0 && a.els.msg.style.display==='flex', 'linha sem audio com marca antiga ainda exibe');
 
   a=montar({linhas:[{texto:'oi',audio:'x.mp3'}], vozes:[ptVoz], rejeita:true});
   await a.ctx.carregarMensagem('u1'); await espera();

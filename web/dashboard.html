@@ -207,7 +207,12 @@ function fmt(c){ return 'R$ '+(Number(c)/100).toLocaleString('pt-BR',{minimumFra
 function centDe(v){ var d=String(v||'').replace(/\D/g,''); if(!d) return NaN; return parseInt(d,10); }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 function sair(){ localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html'; }
-function encerrarSessao(){ localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html'; }
+function encerrarSessao(){
+  var ks=[], i, k;
+  for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k&&k.indexOf('msg_')===0) ks.push(k); }
+  for(i=0;i<ks.length;i++) localStorage.removeItem(ks[i]);
+  localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html';
+}
 function horaLocal(off){ var d=new Date(Date.now()+off*3600e3);
   return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'); }
 function rnd(seed){ var x=seed>>>0; return function(){ x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0; return x/4294967296; }; }
@@ -286,7 +291,6 @@ function tocarMensagem(){
   }
 }
 async function carregarMensagem(uid){
-  var chave='msg_'+uid;
   try{
     var r=await fetch(SB_URL+'/rest/v1/mensagens_usuario?user_id=eq.'+encodeURIComponent(uid)+'&ativo=is.true&select=texto,audio',{headers:H});
     if(!r.ok) return;
@@ -294,8 +298,6 @@ async function carregarMensagem(uid){
     var texto=Array.isArray(linhas)&&linhas[0]?String(linhas[0].texto||''):'';
     if(!texto) return;
     var audio=Array.isArray(linhas)&&linhas[0]&&linhas[0].audio?String(linhas[0].audio):'';
-    var marca=texto+(audio?'|audio':'');
-    if(localStorage.getItem(chave)===marca) return;
     var box=document.getElementById('msg');
     var btn=document.getElementById('msgOuvir');
     txtMensagem=texto;
@@ -303,7 +305,6 @@ async function carregarMensagem(uid){
     btn.style.display='none';
     document.getElementById('msgTxt').textContent=texto;
     document.getElementById('msgFechar').onclick=function(){
-      try{ localStorage.setItem(chave,marca); }catch(_){}
       box.style.display='none';
     };
     btn.onclick=function(){ tocarMensagem(); };
