@@ -108,7 +108,41 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 .row .neg{color:#ef4444;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .row .ze{color:var(--d);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .vazio{color:var(--d);font-size:14px;text-align:center;padding:20px}
-</style>
+.topo{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.topo .hello{flex:1;min-width:0}
+#btnMercado{display:inline-block;flex:none;padding:9px 20px;font-size:13px;font-weight:600;letter-spacing:.04em;margin-top:2px;border:1px solid #24405f;background:rgba(60,140,220,.1);color:#bfe6ff}
+#btnMercado:hover{background:rgba(60,140,220,.22);border-color:#33608f;color:#fff}
+#btnMercado:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.mkcard{animation:mkIn .18s ease-out}
+@keyframes mkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mktela{position:fixed;inset:0;background:rgba(3,7,12,.8);display:none;align-items:center;justify-content:center;z-index:60;padding:18px}
+.mktela.aberta{display:flex}
+#mkModal{background:none}
+.mkcard{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:#0b111b;border:1px solid #1d3350;border-radius:18px;padding:18px 18px 14px;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.mktop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.mktop h4{font-size:15px;letter-spacing:.04em}.mkmoeda{font-size:10px;font-weight:600;letter-spacing:.14em;color:#5b7a9c;margin-left:2px}
+.mkx{flex:none;background:none;border:1px solid var(--l);color:var(--d);border-radius:9px;padding:2px 11px;font-size:17px;line-height:1.35;cursor:pointer}
+.mkx:hover{color:var(--t);border-color:#2c3f57}
+.mkabas{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:10px}
+.mkaba{flex:none;background:none;border:1px solid var(--l);color:var(--d);border-radius:8px;padding:5px 14px;font-size:12.5px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.mkaba[aria-selected="true"]{color:#03121b;background:var(--a);border-color:var(--a)}
+.mkpe{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-height:44px;margin:4px 0 10px}
+.mkleitura{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.mkpreco{font-size:29px;font-weight:700;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.mkvar{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--a)}
+.mkvar.neg{color:#ef4444}
+.mkper{display:flex;gap:6px;margin-left:auto}
+.mkpg{background:none;border:1px solid var(--l);color:var(--d);border-radius:7px;padding:4px 12px;font-size:11.5px;letter-spacing:.06em;cursor:pointer}
+.mkpg[aria-pressed="true"]{color:var(--t);border-color:#3a5573;background:rgba(140,180,230,.09)}
+.mkwrap{position:relative;border:1px solid #14243a;border-radius:12px;background:#070d16;overflow:hidden}
+#mkCanvas{display:block;width:100%;height:300px}
+.mkestado{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:13.5px;color:var(--d);text-align:center;padding:16px}
+.mkestado.on{display:flex}
+.mkrt{background:none;border:1px solid var(--l);color:var(--t);border-radius:9px;padding:7px 16px;font-size:12.5px;cursor:pointer}
+.mkrt:hover{border-color:#2c3f57}
+.mkrod{margin-top:10px;font-size:11px;color:#5b7a9c;letter-spacing:.02em}
+@media (max-width:520px){.mkpreco{font-size:23px}#mkCanvas{height:230px}}
+@media (prefers-reduced-motion:reduce){.mkcard{animation:none}}</style>
 </head>
 <body>
 
@@ -121,7 +155,10 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 </div></nav>
 
 <main>
+<div class="topo">
 <div class="hello" id="ola">Ola<small>Carregando seus dados...</small></div>
+<button class="b bg2" id="btnMercado" type="button" aria-haspopup="dialog" aria-controls="mkModal">Mercado</button>
+</div>
 <div class="warn" id="warn"></div>
 
 <div class="msg" id="msg" style="display:none">
@@ -162,6 +199,41 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
     <div class="eixo"><span>1</span><span id="eixoHoje">hoje</span></div>
   </div>
 </div>
+
+<div class="mktela" id="mkFundo"></div>
+<div class="mktela" id="mkModal" role="dialog" aria-modal="true" aria-label="Mercado de criptomoedas" aria-hidden="true">
+  <div class="mkcard">
+    <div class="mktop">
+      <h4>Mercado <small class="mkmoeda">USD</small></h4>
+      <button class="mkx" id="mkFechar" type="button" aria-label="Fechar mercado">&times;</button>
+    </div>
+    <div class="mkabas" role="tablist" aria-label="Ativo">
+      <button class="mkaba" role="tab" type="button" data-ativo="BTCUSDT" data-cb="BTC" aria-selected="true">BTC</button>
+      <button class="mkaba" role="tab" type="button" data-ativo="ETHUSDT" data-cb="ETH" aria-selected="false">ETH</button>
+      <button class="mkaba" role="tab" type="button" data-ativo="SOLUSDT" data-cb="SOL" aria-selected="false">SOL</button>
+      <button class="mkaba" role="tab" type="button" data-ativo="BNBUSDT" data-cb="BNB" aria-selected="false">BNB</button>
+      <button class="mkaba" role="tab" type="button" data-ativo="XRPUSDT" data-cb="XRP" aria-selected="false">XRP</button>
+    </div>
+    <div class="mkpe">
+      <span class="mkleitura" aria-live="polite">
+        <span class="mkpreco" id="mkPreco">--</span>
+        <span class="mkvar" id="mkVar">--</span>
+      </span>
+      <div class="mkper" role="group" aria-label="Periodo">
+        <button class="mkpg" type="button" data-periodo="24h" aria-pressed="true">24h</button>
+        <button class="mkpg" type="button" data-periodo="7d" aria-pressed="false">7d</button>
+      </div>
+    </div>
+    <div class="mkwrap">
+      <canvas id="mkCanvas"></canvas>
+      <div class="mkestado" id="mkEstado">
+        <span id="mkEstadoTxt">mercado indisponivel agora</span>
+        <button class="mkrt" id="mkTentar" type="button">tentar de novo</button>
+      </div>
+    </div>
+    <div class="mkrod">Dados p&uacute;blicos de mercado. N&atilde;o &eacute; recomenda&ccedil;&atilde;o.</div>
+  </div>
+</div></div>
 
 <div class="btns">
 <a href="deposito.html" class="b bp">Depositar</a>
@@ -639,6 +711,210 @@ document.getElementById('mOk').addEventListener('click',async function(){
   alert('Nao foi possivel: '+(e.message||'erro'));
   b.disabled=false; b.textContent='Concordar e operar';
 });
+var mk = (function(){
+  var CB = { BTCUSDT:'BTC', ETHUSDT:'ETH', SOLUSDT:'SOL', BNBUSDT:'BNB', XRPUSDT:'XRP' };
+  var PER = { '24h':{ bin:'15m', lim:96, cb:900 }, '7d':{ bin:'1h', lim:168, cb:3600 } };
+  var st = { ativo:'BTCUSDT', periodo:'24h', velas:[], aberto:false, timer:null, req:0 };
+  var btn, fundo, modal, fechar, canvas, ctx, preco, varBox, estado, estadoTxt, tentar, abas, pers;
+  var DPR = 1;
+
+  function num(v){ return Number(v); }
+  function formata(v){
+    var c = num(v);
+    if(!isFinite(c)) return '--';
+    var casas = c>=1000?2 : c>=1?4 : 6;
+    return '$ '+c.toLocaleString('en-US',{minimumFractionDigits:casas,maximumFractionDigits:casas});
+  }
+
+  async function binance(ativo, per){
+    var u = 'https://api.binance.com/api/v3/klines?symbol='+encodeURIComponent(ativo)+'&interval='+per.bin+'&limit='+per.lim;
+    var r = await fetch(u, {cache:'no-store'});
+    if(!r.ok) throw new Error('binance '+r.status);
+    var j = await r.json();
+    if(!Array.isArray(j)||!j.length) throw new Error('binance vazio');
+    return j.map(function(k){ return { t:num(k[0]), o:num(k[1]), h:num(k[2]), l:num(k[3]), c:num(k[4]) }; });
+  }
+  async function coinbase(ativo, per){
+    var par = CB[ativo];
+    var u = 'https://api.exchange.coinbase.com/products/'+par+'-USD/candles?granularity='+per.cb;
+    var r = await fetch(u, {cache:'no-store'});
+    if(!r.ok) throw new Error('coinbase '+r.status);
+    var j = await r.json();
+    if(!Array.isArray(j)||!j.length) throw new Error('coinbase vazio');
+    return j.map(function(k){ return { t:num(k[0])*1000, l:num(k[1]), h:num(k[2]), o:num(k[3]), c:num(k[4]) }; })
+      .sort(function(a,b){ return a.t-b.t; });
+  }
+  async function series(){
+    try{ return await binance(st.ativo, PER[st.periodo]); }
+    catch(_){ return await coinbase(st.ativo, PER[st.periodo]); }
+  }
+
+  function medir(){
+    var r = canvas.getBoundingClientRect();
+    var l = Math.max(1, Math.round(r.width)), a = Math.max(1, Math.round(r.height));
+    DPR = Math.min(devicePixelRatio||1, 2);
+    canvas.width = Math.round(l*DPR); canvas.height = Math.round(a*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    return { l:l, a:a };
+  }
+  function desenhar(){
+    var d = medir(), l = d.l, a = d.a, v = st.velas;
+    ctx.clearRect(0,0,l,a);
+    if(!v.length) return;
+    var pad = 10, direita = 52, hi = -Infinity, lo = Infinity, i;
+    for(i=0;i<v.length;i++){ if(v[i].h>hi) hi=v[i].h; if(v[i].l<lo) lo=v[i].l; }
+    if(!isFinite(hi)||!isFinite(lo)||hi<=lo){ hi = hi||1; lo = lo||0; }
+    var folga = (hi-lo)*0.06; hi += folga; lo -= folga;
+    var altura = a-pad*2, larg = Math.max(40, l-direita);
+    function y(x){ return pad + altura - ((x-lo)/(hi-lo))*altura; }
+    ctx.font = '500 9.5px Inter,system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for(i=0;i<=4;i++){
+      var gy = pad + altura*i/4;
+      ctx.strokeStyle = 'rgba(120,160,205,.1)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0,Math.round(gy)+.5); ctx.lineTo(larg,Math.round(gy)+.5); ctx.stroke();
+      ctx.fillStyle = 'rgba(120,150,185,.62)';
+      ctx.fillText(formata(hi-(hi-lo)*i/4), l-4, gy);
+    }
+    var passo = larg/v.length, corpo = Math.max(1.5, passo*0.62);
+    for(i=0;i<v.length;i++){
+      var k = v[i], x = passo*(i+.5), alta = k.c >= k.o;
+      ctx.strokeStyle = ctx.fillStyle = alta ? 'rgba(0,230,168,.9)' : 'rgba(239,68,68,.9)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(Math.round(x)+.5, y(k.h)); ctx.lineTo(Math.round(x)+.5, y(k.l)); ctx.stroke();
+      var yo = y(k.o), yc = y(k.c);
+      ctx.fillRect(x-corpo/2, Math.min(yo,yc), corpo, Math.max(1, Math.abs(yc-yo)));
+    }
+    var ult = v[v.length-1], yl = y(ult.c);
+    ctx.strokeStyle = 'rgba(120,190,255,.35)'; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(0,yl); ctx.lineTo(larg,yl); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  function mostra(precoTxt, varTxt, negativo){
+    preco.textContent = precoTxt;
+    varBox.textContent = varTxt;
+    if(negativo) varBox.classList.add('neg'); else varBox.classList.remove('neg');
+  }
+  function estadoTxt0(txt, comBotao){
+    estadoTxt.textContent = txt || 'mercado indisponivel agora';
+    tentar.style.display = comBotao ? 'inline-block' : 'none';
+    estado.classList.add('on');
+  }
+  function escondeEstado(){ estado.classList.remove('on'); }
+
+  async function carregar(){
+    var meu = ++st.req;
+    try{
+      var v = await series();
+      if(meu !== st.req) return;
+      if(!v.length) throw new Error('sem serie');
+      st.velas = v;
+      escondeEstado();
+      desenhar();
+      var primeiro = num(v[0].o), ultimo = num(v[v.length-1].c);
+      var pct = primeiro && isFinite(ultimo) ? (ultimo-primeiro)/primeiro*100 : 0;
+      mostra(formata(ultimo), (pct>0?'+':'')+pct.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'% no periodo', pct<0);
+    }catch(_){
+      if(meu !== st.req) return;
+      st.velas = [];
+      var r = medir(); ctx.clearRect(0,0,r.l,r.a);
+      mostra('--','--', false);
+      estadoTxt0('mercado indisponivel agora', true);
+    }
+  }
+
+  function trocou(){
+    st.velas = [];
+    var r = medir(); ctx.clearRect(0,0,r.l,r.a);
+    mostra('--','--',false);
+  }
+  function marcarAba(){
+    for(var i=0;i<abas.length;i++){
+      var b = abas[i];
+      b.setAttribute('aria-selected', b.getAttribute('data-ativo')===st.ativo ? 'true':'false');
+    }
+  }
+  function marcarPer(){
+    for(var i=0;i<pers.length;i++){
+      pers[i].setAttribute('aria-pressed', pers[i].getAttribute('data-periodo')===st.periodo ? 'true':'false');
+    }
+  }
+  function pararTimer(){ if(st.timer!==null){ clearInterval(st.timer); st.timer=null; } }
+  function armarTimer(){ pararTimer(); st.timer = setInterval(function(){ if(st.aberto) carregar(); }, 60000); }
+
+  function abrir(){
+    if(st.aberto) return;
+    st.aberto = true;
+    modal.classList.add('aberta'); fundo.classList.add('aberta');
+    modal.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+    try{ fechar.focus(); }catch(_){}
+    desenhar();
+    carregar();
+    armarTimer();
+  }
+  function fecharTela(){
+    if(!st.aberto) return;
+    st.aberto = false; st.req++;
+    pararTimer();
+    modal.classList.remove('aberta'); fundo.classList.remove('aberta');
+    modal.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+    try{ btn.focus(); }catch(_){}
+  }
+
+  function iniciar(){
+    btn = document.getElementById('btnMercado');
+    fundo = document.getElementById('mkFundo');
+    modal = document.getElementById('mkModal');
+    fechar = document.getElementById('mkFechar');
+    canvas = document.getElementById('mkCanvas');
+    preco = document.getElementById('mkPreco');
+    varBox = document.getElementById('mkVar');
+    estado = document.getElementById('mkEstado');
+    estadoTxt = document.getElementById('mkEstadoTxt');
+    tentar = document.getElementById('mkTentar');
+    if(!btn||!modal||!canvas) return;
+    ctx = canvas.getContext('2d');
+    abas = modal.querySelectorAll('[data-ativo]');
+    pers = modal.querySelectorAll('[data-periodo]');
+
+    btn.addEventListener('click', abrir);
+    fechar.addEventListener('click', fecharTela);
+    tentar.addEventListener('click', function(){ escondeEstado(); carregar(); });
+    fundo.addEventListener('click', fecharTela);
+    modal.addEventListener('click', function(ev){ if(ev.target===modal) fecharTela(); });
+    document.addEventListener('keydown', function(ev){
+      if(!st.aberto) return;
+      if(ev.key==='Escape'){ ev.preventDefault(); fecharTela(); return; }
+      if(ev.key==='Tab'){
+        var foco = modal.querySelectorAll('button');
+        if(!foco.length) return;
+        var ini = foco[0], fim = foco[foco.length-1];
+        if(ev.shiftKey && document.activeElement===ini){ ev.preventDefault(); fim.focus(); }
+        else if(!ev.shiftKey && document.activeElement===fim){ ev.preventDefault(); ini.focus(); }
+      }
+    });
+    for(var i=0;i<abas.length;i++){
+      abas[i].addEventListener('click', function(){
+        st.ativo = this.getAttribute('data-ativo'); marcarAba(); trocou(); carregar();
+      });
+    }
+    for(var j=0;j<pers.length;j++){
+      pers[j].addEventListener('click', function(){
+        st.periodo = this.getAttribute('data-periodo'); marcarPer(); trocou(); carregar();
+      });
+    }
+    var rt;
+    addEventListener('resize', function(){
+      if(!st.aberto) return;
+      clearTimeout(rt); rt = setTimeout(desenhar, 120);
+    });
+  }
+
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
+  return { abrir:abrir, fechar:fecharTela, estado:st };
+})();
 var mc=document.getElementById('motor'), mg=mc.getContext('2d'), mW=0, mH=0;
 function msize(){ var r=mc.parentElement.getBoundingClientRect(); mW=r.width; mH=r.height-18; mc.width=mW*DPR; mc.height=mH*DPR; mg.setTransform(DPR,0,0,DPR,0,0); }
 var mprice=96420, mcandles=[];
