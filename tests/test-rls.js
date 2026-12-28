@@ -6,6 +6,9 @@ await c.connect(); await c.query('begin');
 const ok=async(n,f)=>{ await c.query('savepoint s'); try{ await f(); console.log('PASSOU ', n); }catch(e){ console.log('barrado ', n, '->', e.message); } await c.query('rollback to savepoint s'); };
 const u=(await c.query("insert into auth.users (id,email) values (gen_random_uuid(),'t-rls@exemplo.pt') returning id")).rows[0].id;
 await c.query("insert into public.users (id,ref_code) values ($1,'TRLS') on conflict do nothing",[u]);
+const outro=(await c.query("insert into auth.users (id,email) values (gen_random_uuid(),'t-rls-outro@exemplo.pt') returning id")).rows[0].id;
+await c.query("insert into public.users (id,ref_code) values ($1,'TRLS2') on conflict do nothing",[outro]);
+await c.query("insert into public.mensagens_usuario (user_id,texto) values ($1,'mensagem do dono'),($2,'mensagem de outro')",[u,outro]);
 await c.query("insert into wallets (user_id) values ($1) on conflict do nothing",[u]);
 await c.query("update wallets set saldo_disponivel=100000 where user_id=$1",[u]);
 const dp=(await c.query("insert into deposits (user_id,amount,method) values ($1,50000,'pix') returning id",[u])).rows[0].id;
@@ -18,6 +21,12 @@ const tx=(await c.query("select id from transactions where user_id=$1 limit 1",[
 await c.query("set local role authenticated");
 await c.query(`set local request.jwt.claims = '{"sub":"${u}","role":"authenticated"}'`);
 console.log('role=',(await c.query('select current_user')).rows[0],'uid=',(await c.query('select auth.uid()')).rows[0]);
+const proprias=(await c.query("select user_id, texto from public.mensagens_usuario")).rows;
+if(proprias.length!==1 || proprias[0].user_id!==u) throw new Error("mensagens visiveis: "+proprias.length);
+console.log("PASSOU le a propria mensagem");
+const alheia=(await c.query("select texto from public.mensagens_usuario where user_id=$1",[outro])).rows;
+if(alheia.length!==0) throw new Error("leu mensagem alheia");
+console.log("PASSOU nao le a mensagem de outro");
 await ok('confirmar deposito pending', ()=>c.query("update deposits set status='confirmed' where id=$1",[dp]));
 await ok('estornar deposito confirmed', ()=>c.query("update deposits set status='refunded' where id=$1",[dc]));
 await ok('mudar amount do deposito', ()=>c.query("update deposits set amount=999999 where id=$1",[dc]));
@@ -29,6 +38,10 @@ await ok('mexer num bonus', ()=>c.query("update bonuses set amount=1 where user_
 await ok('sacar sem saldo', ()=>c.query("insert into withdrawals (user_id,amount,method,destination) values ($1,99999999,'pix','a@b.c')",[u]));
 await ok('sacar com destino vazio', ()=>c.query("insert into withdrawals (user_id,amount,method,destination) values ($1,5000,'pix','   ')",[u]));
 await ok('sacar amount negativo', ()=>c.query("insert into withdrawals (user_id,amount,method,destination) values ($1,-5000,'pix','x')",[u]));
+await c.query('set local role anon');
+await c.query(`set local request.jwt.claims = '{"role":"anon"}'`);
+await ok('anon barrado em mensagens_usuario', ()=>c.query('select texto from public.mensagens_usuario'));
+await c.query('reset role');
 await c.query('rollback'); await c.end();
 })()
 

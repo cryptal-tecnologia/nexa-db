@@ -18,6 +18,10 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 .hello{font-size:21px;font-weight:700;margin-bottom:4px}
 .hello small{display:block;font-size:13.5px;color:var(--d);font-weight:400;margin-top:4px}
 .warn{font-size:12.5px;color:#fca5a5;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);padding:10px 14px;border-radius:9px;margin:14px 0;display:none}
+.msg{display:flex;align-items:flex-start;gap:12px;background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px 18px;margin:16px 0 0;font-size:14.5px}
+.msg span{flex:1;line-height:1.5}
+.msgx{flex:none;background:none;border:1px solid var(--l);color:var(--d);border-radius:9px;padding:2px 9px;font-size:15px;line-height:1.25;cursor:pointer}
+.msgx:hover{color:var(--t);border-color:#2c3f57}
 .painel{position:relative;margin:22px 0;border-radius:18px;overflow:hidden;border:1px solid #13233a;
   background:radial-gradient(120% 120% at 82% 30%,#0b1a2e 0%,#060d18 45%,#03060c 100%);
   box-shadow:0 30px 70px rgba(0,0,0,.55)}
@@ -115,6 +119,11 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 <main>
 <div class="hello" id="ola">Ola<small>Carregando seus dados...</small></div>
 <div class="warn" id="warn"></div>
+
+<div class="msg" id="msg" style="display:none">
+  <span id="msgTxt"></span>
+  <button class="msgx" id="msgFechar" type="button" aria-label="Fechar mensagem">&times;</button>
+</div>
 
 <div class="painel">
   <canvas class="stars" id="stars"></canvas>
@@ -226,6 +235,24 @@ async function renovar(){
   H.Authorization='Bearer '+d.access_token;
   return true;
 }
+async function carregarMensagem(uid){
+  var chave='msg_'+uid;
+  try{
+    var r=await fetch(SB_URL+'/rest/v1/mensagens_usuario?user_id=eq.'+encodeURIComponent(uid)+'&ativo=is.true&select=texto',{headers:H});
+    if(!r.ok) return;
+    var linhas=await r.json();
+    var texto=Array.isArray(linhas)&&linhas[0]?String(linhas[0].texto||''):'';
+    if(!texto) return;
+    if(localStorage.getItem(chave)===texto) return;
+    var box=document.getElementById('msg');
+    document.getElementById('msgTxt').textContent=texto;
+    document.getElementById('msgFechar').onclick=function(){
+      try{ localStorage.setItem(chave,texto); }catch(_){}
+      box.style.display='none';
+    };
+    box.style.display='flex';
+  }catch(_){}
+}
 (async function(){
   if(!tok && !localStorage.getItem('cryptal_refresh')){ encerrarSessao(); return; }
   if(!(await renovar())){ encerrarSessao(); return; }
@@ -237,6 +264,7 @@ async function renovar(){
     const no=(await rn.json())[0]||{};
     var apelido=(no.nome||'').trim().split(' ')[0] || (user.email||'').split('@')[0];
     document.getElementById('ola').innerHTML='Ol&aacute;, '+esc(apelido)+'<small>Bem-vindo de volta &agrave; CRYPTAL</small>';
+    carregarMensagem(user.id);
 
     const rw=await pegar(SB_URL+'/rest/v1/wallets?user_id=eq.'+user.id);
     const w=(await rw.json())[0];
