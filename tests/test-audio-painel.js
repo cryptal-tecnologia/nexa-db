@@ -7,7 +7,20 @@ const vm = require('vm');
 function montar(opts){
   const log = { criados:0, play:0, volume:null, loop:null, falas:[], listeners:0, removidos:0, salvos:[] };
   const doc = { ouvintes:{}, addEventListener(tipo,fn){ this.ouvintes[tipo]=fn; log.listeners++; }, removeEventListener(tipo,fn){ if(this.ouvintes[tipo]===fn){ delete this.ouvintes[tipo]; log.listeners--; log.removidos++; } } };
-  const els = { msg:{style:{}}, msgTxt:{textContent:''}, msgFechar:{onclick:null}, msgOuvir:{style:{}, onclick:null} };
+  const classes = new Set(), ouvMsg = new Set();
+  const els = { msg:{ style:{}, classList:{ add:(c)=>classes.add(c), remove:(c)=>classes.delete(c), contains:(c)=>classes.has(c) },
+      addEventListener:(e,f)=>{ if(e==='transitionend') ouvMsg.add(f); },
+      removeEventListener:(e,f)=>{ if(e==='transitionend') ouvMsg.delete(f); },
+      onclick:null },
+    msgTxt:{textContent:''}, msgFechar:{onclick:null}, msgOuvir:{style:{}, onclick:null} };
+  log.classes = classes;
+  log.transicao = ()=>{ for(const f of [...ouvMsg]) f(); };
+  const relogio = { agora:0, seq:0, itens:[] };
+  relogio.armar = (fn,ms)=>{ const id=++relogio.seq; relogio.itens.push({id, quando:relogio.agora+ms, fn}); return id; };
+  relogio.limpar = (id)=>{ relogio.itens = relogio.itens.filter(x=>x.id!==id); };
+  relogio.avanca = (ms)=>{ relogio.agora+=ms; let vez; while((vez=relogio.itens.filter(x=>x.quando<=relogio.agora).sort((x,y)=>x.quando-y.quando)[0])){ relogio.itens=relogio.itens.filter(x=>x!==vez); vez.fn(); } };
+  log.relogio = relogio;
+  log.pendente = ()=>relogio.itens.length;
   doc.getElementById=(id)=>els[id];
   class A {
     constructor(src){ this.src=src; log.criados++; this.ouv=[]; }
@@ -30,6 +43,8 @@ function montar(opts){
     SpeechSynthesisUtterance: Fala,
     speechSynthesis: voz,
     fetch: async()=>({ ok:true, json: async()=>opts.linhas }),
+    setTimeout:(fn,ms)=>relogio.armar(fn,ms), clearTimeout:(id)=>relogio.limpar(id),
+    matchMedia:(q)=>({ matches: !!opts.reduz }), addEventListener:(e,f)=>{ log['ev_'+e]=f; },
     H:{}, SB_URL:'https://sb', encodeURIComponent, localHost:null
   };
   vm.createContext(ctx);
@@ -53,7 +68,41 @@ function montar(opts){
   ok(a.els.msgTxt.textContent==='oi', 'texto por textContent');
   ok(a.els.msg.style.display==='flex' && a.log.listeners===0, 'bloco exibido sem botao/log');
   a.els.msgFechar.onclick();
-  ok(a.log.salvos.length===0 && a.els.msg.style.display==='none', 'fechar apenas esconde o bloco, sem localStorage');
+  ok(a.log.classes.has('saindo') && a.els.msg.style.display==='flex', 'fechar inicia a transicao na hora');
+  a.log.relogio.avanca(500);
+  ok(a.log.salvos.length===0 && a.els.msg.style.display==='none' && !a.log.classes.has('saindo'), 'fechar apenas esconde o bloco, sem localStorage');
+  ok(a.log.pendente()===0, 'fechar nao deixa temporizador pendente');
+
+  a=montar({linhas:[{texto:'oi',audio:null}], vozes:[ptVoz]});
+  await a.ctx.carregarMensagem('u1');
+  ok(a.els.msg.style.display==='flex' && a.log.pendente()===1, 'exibir arma um unico temporizador');
+  a.log.relogio.avanca(9999);
+  ok(a.els.msg.style.display==='flex' && !a.log.classes.has('saindo'), 'nao sai antes de 10 s');
+  a.log.relogio.avanca(1);
+  ok(a.log.classes.has('saindo'), 'sai com classe de transicao aos 10 s');
+  a.els.msg.onclick({target:{}});
+  ok(a.els.msg.style.display==='flex' && !a.log.classes.has('saindo'), 'clique durante a saida mantem o bloco');
+  ok(a.log.pendente()===1, 'clique rearma o temporizador');
+  a.log.relogio.avanca(10000);
+  a.log.transicao();
+  ok(a.els.msg.style.display==='none', 'transitionend esconde sem esperar fallback');
+  ok(a.log.pendente()===0, 'esconder limpa o fallback');
+
+  a=montar({linhas:[{texto:'oi',audio:null}], vozes:[ptVoz], reduz:true});
+  await a.ctx.carregarMensagem('u1');
+  ok(a.log.pendente()===1, 'reduced-motion mantem os 10 s');
+  a.log.relogio.avanca(10000);
+  ok(a.els.msg.style.display==='none' && !a.log.classes.has('saindo'), 'reduced-motion some direto');
+
+  a=montar({linhas:[], vozes:[ptVoz]});
+  await a.ctx.carregarMensagem('u1');
+  ok(a.els.msg.style.display===undefined && a.log.pendente()===0, 'sem mensagem nao deixa temporizador');
+
+  a=montar({linhas:[{texto:'oi',audio:null}], vozes:[ptVoz]});
+  await a.ctx.carregarMensagem('u1');
+  ok(a.log.pendente()===1, 'temporizador armado antes do pagehide');
+  a.log.ev_pagehide();
+  ok(a.log.pendente()===0, 'pagehide limpa temporizadores');
 
   a=montar({linhas:[{texto:'oi',audio:'msg-magnata.mp3'}], vozes:[ptVoz], salvo:'oi'});
   await a.ctx.carregarMensagem('u1'); await espera();

@@ -18,10 +18,12 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 .hello{font-size:21px;font-weight:700;margin-bottom:4px}
 .hello small{display:block;font-size:13.5px;color:var(--d);font-weight:400;margin-top:4px}
 .warn{font-size:12.5px;color:#fca5a5;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);padding:10px 14px;border-radius:9px;margin:14px 0;display:none}
-.msg{display:flex;align-items:flex-start;gap:12px;background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px 18px;margin:16px 0 0;font-size:14.5px}
+.msg{display:flex;align-items:flex-start;gap:12px;transition:opacity .45s ease,transform .45s ease;background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px 18px;margin:16px 0 0;font-size:14.5px}
 .msg span{flex:1;line-height:1.5}
 .msgx{flex:none;background:none;border:1px solid var(--l);color:var(--d);border-radius:9px;padding:2px 9px;font-size:15px;line-height:1.25;cursor:pointer}
 .msgx:hover{color:var(--t);border-color:#2c3f57}
+.msg.saindo{opacity:0;transform:translateY(-6px)}
+@media (prefers-reduced-motion:reduce){.msg{transition:none}}
 .msgaudio{flex:none;background:none;border:1px solid var(--l);color:var(--d);border-radius:9px;padding:2px 10px;font-size:12px;line-height:1.6;cursor:pointer}
 .msgaudio:hover{color:var(--t);border-color:#2c3f57}
 .painel{position:relative;margin:22px 0;border-radius:18px;overflow:hidden;border:1px solid #13233a;
@@ -114,7 +116,7 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 <div class="lg">CRYPTAL</div>
 <div style="display:flex;gap:10px">
 <a href="perfil.html" class="out">Dados</a><a href="indicacao.html" class="out">Indica&ccedil;&otilde;es</a>
-<button class="out" onclick="sair()">Sair</button>
+<button class="out" onclick="sairConta()">Sair</button>
 </div>
 </div></nav>
 
@@ -206,7 +208,7 @@ const PRACAS=[['Nova York',40.7,-74,-5],['Londres',51.5,-0.12,0],['Frankfurt',50
 function fmt(c){ return 'R$ '+(Number(c)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function centDe(v){ var d=String(v||'').replace(/\D/g,''); if(!d) return NaN; return parseInt(d,10); }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
-function sair(){ localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html'; }
+function sairConta(){ localStorage.removeItem('cryptal_token'); localStorage.removeItem('cryptal_refresh'); location.href='entrar.html'; }
 function encerrarSessao(){
   var ks=[], i, k;
   for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k&&k.indexOf('msg_')===0) ks.push(k); }
@@ -290,7 +292,50 @@ function tocarMensagem(){
     });
   }
 }
+var tSai=null, tFim=null;
+function temClasse(el,c){ return el && el.classList ? el.classList.contains(c) : (' '+String(el.className||'')+' ').indexOf(' '+c+' ')>-1; }
+function poeClasse(el,c){ if(!el) return; if(el.classList) el.classList.add(c); else if(!temClasse(el,c)) el.className=(el.className?el.className+' ':'')+c; }
+function tiraClasse(el,c){ if(!el) return; if(el.classList) el.classList.remove(c); else el.className=(' '+String(el.className||'')+' ').replace(' '+c+' ',' ').trim(); }
+function pararSaida(){ if(tSai!==null&&typeof clearTimeout==='function') clearTimeout(tSai); tSai=null; }
+function pararFim(){ if(tFim!==null&&typeof clearTimeout==='function') clearTimeout(tFim); tFim=null; }
+function movimentoReduzido(){
+  try{ return typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){ return false; }
+}
+function esconderMensagem(){
+  pararFim();
+  var box=document.getElementById('msg');
+  if(!box) return;
+  box.style.display='none';
+  tiraClasse(box,'saindo');
+}
+function sair(){
+  pararSaida();
+  var box=document.getElementById('msg');
+  if(!box || box.style.display==='none') return;
+  if(movimentoReduzido() || typeof setTimeout!=='function'){ esconderMensagem(); return; }
+  poeClasse(box,'saindo');
+  if(typeof box.addEventListener==='function'){
+    box.addEventListener('transitionend',function fim(){ if(box.removeEventListener) box.removeEventListener('transitionend',fim); esconderMensagem(); });
+    tFim=setTimeout(esconderMensagem,500);
+  }else{
+    tFim=setTimeout(esconderMensagem,500);
+  }
+}
+function cancelarSaida(){
+  pararSaida(); pararFim();
+  var box=document.getElementById('msg');
+  if(!box) return;
+  if(temClasse(box,'saindo')) tiraClasse(box,'saindo');
+  if(box.style.display!=='none') armarSaida();
+}
+function armarSaida(){
+  pararSaida();
+  if(typeof setTimeout!=='function') return;
+  tSai=setTimeout(function(){ tSai=null; sair(); },10000);
+}
+addEventListener('pagehide',function(){ pararSaida(); pararFim(); });
 async function carregarMensagem(uid){
+  pararSaida(); pararFim();
   try{
     var r=await fetch(SB_URL+'/rest/v1/mensagens_usuario?user_id=eq.'+encodeURIComponent(uid)+'&ativo=is.true&select=texto,audio',{headers:H});
     if(!r.ok) return;
@@ -304,11 +349,11 @@ async function carregarMensagem(uid){
     audioMsg=null; tocandoMsg=false;
     btn.style.display='none';
     document.getElementById('msgTxt').textContent=texto;
-    document.getElementById('msgFechar').onclick=function(){
-      box.style.display='none';
-    };
+    document.getElementById('msgFechar').onclick=function(){ sair(); };
+    box.onclick=function(ev){ if(ev&&ev.target===document.getElementById('msgFechar')) return; cancelarSaida(); };
     btn.onclick=function(){ tocarMensagem(); };
     box.style.display='flex';
+    armarSaida();
     if(!audio) return;
     var a=new Audio(SRC+'/msg-magnata.mp3');
     a.volume=1; a.loop=false;
