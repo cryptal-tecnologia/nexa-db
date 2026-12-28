@@ -22,6 +22,8 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 .msg span{flex:1;line-height:1.5}
 .msgx{flex:none;background:none;border:1px solid var(--l);color:var(--d);border-radius:9px;padding:2px 9px;font-size:15px;line-height:1.25;cursor:pointer}
 .msgx:hover{color:var(--t);border-color:#2c3f57}
+.msgaudio{flex:none;background:none;border:1px solid var(--l);color:var(--d);border-radius:9px;padding:2px 10px;font-size:12px;line-height:1.6;cursor:pointer}
+.msgaudio:hover{color:var(--t);border-color:#2c3f57}
 .painel{position:relative;margin:22px 0;border-radius:18px;overflow:hidden;border:1px solid #13233a;
   background:radial-gradient(120% 120% at 82% 30%,#0b1a2e 0%,#060d18 45%,#03060c 100%);
   box-shadow:0 30px 70px rgba(0,0,0,.55)}
@@ -122,6 +124,7 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 
 <div class="msg" id="msg" style="display:none">
   <span id="msgTxt"></span>
+  <button class="msgaudio" id="msgOuvir" type="button" style="display:none">ouvir</button>
   <button class="msgx" id="msgFechar" type="button" aria-label="Fechar mensagem">&times;</button>
 </div>
 
@@ -190,6 +193,7 @@ main{max-width:1080px;margin:auto;padding:26px 20px 60px}
 <script>
 const SB_URL='https://hmxytbtreyhqlwcugfsg.supabase.co';
 const SB_KEY='sb_publishable_EsR0pPwXcLsunrkGW-87bg_ZEEtd42X';
+const SRC=new URL('.',location.href).href.replace(/\/$/,'');
 const tok=localStorage.getItem('cryptal_token');
 const H={'apikey':SB_KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'};
 
@@ -235,22 +239,86 @@ async function renovar(){
   H.Authorization='Bearer '+d.access_token;
   return true;
 }
+var audioMsg=null, tocandoMsg=false, retentativaArmada=false, txtMensagem='';
+function falarMensagem(texto){
+  try{
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance) return;
+    var u=new SpeechSynthesisUtterance(texto);
+    u.rate=1;
+    var vozes=speechSynthesis.getVoices()||[];
+    if(!vozes.length){
+      speechSynthesis.addEventListener('voiceschanged',function(){
+        var v=speechSynthesis.getVoices()||[];
+        for(var i=0;i<v.length;i++){ if(/^pt(\b|-|_)/i.test(v[i].lang||'')){ u.voice=v[i]; break; } }
+        speechSynthesis.speak(u);
+      },{once:true});
+      return;
+    }
+    for(var i=0;i<vozes.length;i++){ if(/^pt(\b|-|_)/i.test(vozes[i].lang||'')){ u.voice=vozes[i]; break; } }
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(_){}
+}
+function armarRetentativa(){
+  if(retentativaArmada) return;
+  retentativaArmada=true;
+  var solta=function(){
+    document.removeEventListener('pointerdown',solta);
+    retentativaArmada=false;
+    tocarMensagem();
+  };
+  document.addEventListener('pointerdown',solta);
+}
+function tocarMensagem(){
+  if(tocandoMsg) return;
+  if(!audioMsg){ falarMensagem(txtMensagem); return; }
+  var btn=document.getElementById('msgOuvir'), p;
+  try{ audioMsg.currentTime=0; p=audioMsg.play(); }
+  catch(_){ btn.style.display='inline-block'; armarRetentativa(); return; }
+  tocandoMsg=true; btn.style.display='none';
+  if(p&&typeof p.catch==='function'){
+    p.catch(function(){
+      tocandoMsg=false;
+      if(!audioMsg) return;
+      btn.style.display='inline-block';
+      armarRetentativa();
+    });
+  }
+}
 async function carregarMensagem(uid){
   var chave='msg_'+uid;
   try{
-    var r=await fetch(SB_URL+'/rest/v1/mensagens_usuario?user_id=eq.'+encodeURIComponent(uid)+'&ativo=is.true&select=texto',{headers:H});
+    var r=await fetch(SB_URL+'/rest/v1/mensagens_usuario?user_id=eq.'+encodeURIComponent(uid)+'&ativo=is.true&select=texto,audio',{headers:H});
     if(!r.ok) return;
     var linhas=await r.json();
     var texto=Array.isArray(linhas)&&linhas[0]?String(linhas[0].texto||''):'';
     if(!texto) return;
-    if(localStorage.getItem(chave)===texto) return;
+    var audio=Array.isArray(linhas)&&linhas[0]&&linhas[0].audio?String(linhas[0].audio):'';
+    var marca=texto+(audio?'|audio':'');
+    if(localStorage.getItem(chave)===marca) return;
     var box=document.getElementById('msg');
+    var btn=document.getElementById('msgOuvir');
+    txtMensagem=texto;
+    audioMsg=null; tocandoMsg=false;
+    btn.style.display='none';
     document.getElementById('msgTxt').textContent=texto;
     document.getElementById('msgFechar').onclick=function(){
-      try{ localStorage.setItem(chave,texto); }catch(_){}
+      try{ localStorage.setItem(chave,marca); }catch(_){}
       box.style.display='none';
     };
+    btn.onclick=function(){ tocarMensagem(); };
     box.style.display='flex';
+    if(!audio) return;
+    var a=new Audio(SRC+'/msg-magnata.mp3');
+    a.volume=1; a.loop=false;
+    a.addEventListener('ended',function(){ tocandoMsg=false; });
+    a.addEventListener('error',function(){
+      if(audioMsg!==a) return;
+      audioMsg=null; tocandoMsg=false; btn.style.display='none';
+      falarMensagem(texto);
+    });
+    audioMsg=a;
+    tocarMensagem();
   }catch(_){}
 }
 (async function(){
